@@ -1,0 +1,28 @@
+@import './tokens.css';
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--ivory-paper);
+  color: var(--ink-purple);
+  -webkit-tap-highlight-color: transparent;
+}
+
+main {
+  max-width: 32rem;
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+h1 { font-size: 1.25rem; }
+
+.probe {
+  width: min(100%, 320px);
+  aspect-ratio: 5 / 2;
+}
+
+.probe canvas { display: block; width: 100%; height: 100%; }
+
+:focus-visible { outline: 3px solid var(--ink-purple); outline-offset: 3px; }

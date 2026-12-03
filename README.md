@@ -3,6 +3,26 @@
 기준일: 2026-12-03. 스터디 발표용 기획서가 아닌 실제 구현용 자료. 본 패키지는 개발 완료 소스가 아니라 확정 명세, 디자인 원본 시안, 기술 검증용 HTML의 묶음이다.
 
 ## 작업 시작 순서
+현재 체크아웃에는 아래 인수인계 패키지와 렌더링 점검용 개발 환경이 함께 있다. 최근 진행 상태는 [작업 진행 상황](docs/06-progress.md)에서 확인한다.
+
+### 로컬 실행
+
+Node.js 22.12 이상과 npm을 사용한다. 저장소 루트에서 실행한다.
+
+```sh
+npm ci
+npm run dev
+```
+
+터미널에 표시된 로컬 주소를 열면 렌더링 점검 화면에 남색 바탕과 세 가지 색상 견본이 표시된다. 종료할 때는 Ctrl+C를 누른다.
+
+- `npm run typecheck`는 앱과 Vite 설정의 TypeScript 타입을 검사한다.
+- `npm run build`는 타입 검사 후 정적 파일을 `dist/`에 생성한다. `npm run preview`로 빌드 결과를 열 수 있다.
+- `src/main.tsx`는 React 진입점, `src/app/`은 점검 화면, `src/scene/`은 PixiJS 초기화와 자원 해제, `src/styles/`는 CSS 변수와 공통 스타일을 담당한다.
+- LocalStorage와 IndexedDB는 브라우저 내장 API를 사용한다. 설정 키와 기록 스키마의 구현은 해당 기능 단계에서 진행한다.
+
+### 인수인계 자료 읽는 순서
+
 1. AGENTS.md와 docs 전체를 검토한다.
 2. references/INDEX.md에 따라 승인된 원본 이미지의 적용 범위를 확인한다.
 3. prototypes/sheep_motion_prototype_v2.html을 열어 기존 모션과 파티클을 확인한다. 아트 품질, 고개 자세, 모션 연결을 개선해야 한다.
