@@ -1,4 +1,5 @@
 import { Application, Assets, Container, Sprite, type Texture } from 'pixi.js'
+import type { appearance, Behavior } from '../core/sheep/population'
 import bodyUrl from '../assets/motion/body.webp'
 import faceUrl from '../assets/motion/face.webp'
 import blinkUrl from '../assets/motion/blink.webp'
@@ -16,11 +17,21 @@ const posture = {
   sit:   [15, 4, 0.13, 0.68],
   rest:  [27, 32, -0.03, 1],
   sleep: [27, 47, -0.03, 1],
-} satisfies Record<Pose, number[]>
+  stretch: [3,-8,0.065,0.15],
+  hop: [-8,-8,-0.03,0.12],
+} satisfies Record<Behavior, number[]>
 
-export async function createSheepRig() {
+export async function loadSheepFactory() {
   const urls = [bodyUrl, faceUrl, blinkUrl, earUrl, legUrl, tailUrl]
   const textures = await Promise.all(urls.map(url => Assets.load<Texture>(url)))
+  return (look?: ReturnType<typeof appearance>) => assembleRig(textures,look)
+}
+
+export async function createSheepRig() {
+  return (await loadSheepFactory())()
+}
+
+function assembleRig(textures: Texture[], look?: ReturnType<typeof appearance>) {
   const [wool, awake, closed, ear, hoof, tuft] = textures
   const sheep = new Container()
   function piece(texture: Texture, width: number, height: number, parent = sheep) {
@@ -47,10 +58,17 @@ export async function createSheepRig() {
   const nearEar = piece(ear, 28, 41, head)
   nearEar.anchor.set(0.35, 0.08)
   nearEar.position.set(27, -12)
+  if (look) {
+    body.width *= look.breadth
+    face.scale.set(face.scale.x*look.cheek,face.scale.y*look.cheek)
+    nearEar.height *= look.ear
+    farEar.height *= look.ear
+    body.tint = tail.tint = face.tint = look.fleece
+  }
 
-  let pose: Pose = 'idle'
-  let elapsed = 0
-  let phase = 0
+  let pose: Behavior = 'idle'
+  let elapsed = look?.phase ?? 0
+  let phase = elapsed
   let stride = 0
   let blinkUntil = 0
   const current: number[] = [...posture.idle]
@@ -61,7 +79,7 @@ export async function createSheepRig() {
     const target = posture[pose]
     current.forEach((v, i) => { current[i] = v + (target[i] - v) * blend })
     const [bodyDrop, headDrop, tilt, fold] = current
-    stride += ((pose === 'walk' ? 1 : 0) - stride) * blend
+    stride += ((pose === 'walk' || pose === 'hop' ? 1 : 0) - stride) * blend
     phase += dt * (minimal ? 3 : 5.6)
     const swing = Math.sin(phase) * stride * (minimal ? 0.35 : 1)
     const breath = Math.sin(elapsed * 2) * (minimal ? 0 : 1)
@@ -70,7 +88,9 @@ export async function createSheepRig() {
     body.rotation = tilt
     head.position.set(-43 - fold * 4, -105 + headDrop - breath * 0.4)
     head.rotation = -0.09 - 0.12 * fold
-    face.texture = pose === 'sleep' || elapsed < blinkUntil || elapsed % 4.3 > 4.12 ? closed : awake
+    const period = look?.blinkPeriod ?? 4.3
+    face.texture = pose === 'sleep' || elapsed < blinkUntil || elapsed % period > period-0.18 ? closed : awake
+    sheep.pivot.y += ((pose === 'hop' && !minimal ? Math.abs(Math.sin(phase))*13 : 0)-sheep.pivot.y)*blend
     nearEar.rotation = 0.08 * stride * Math.sin(phase - 0.5) + 0.05 * breath
     tail.position.set(86, -83 + bodyDrop + tilt * 70)
     tail.rotation = 0.1 * stride * Math.sin(phase - 0.8) + 0.04 * breath
@@ -84,7 +104,7 @@ export async function createSheepRig() {
   draw(0)
   return {
     sheep, draw,
-    setPose(value: Pose) { pose = value },
+    setPose(value: Behavior) { pose = value },
     blink() { blinkUntil = elapsed + 0.24 },
     setVisible(visible: boolean) { sheep.visible = visible },
   }

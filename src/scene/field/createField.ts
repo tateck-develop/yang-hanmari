@@ -1,5 +1,6 @@
-import { Application, Assets, Container, Graphics, Sprite, Texture } from 'pixi.js'
-import { createSheepRig } from '../sheepMotion'
+import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js'
+import { loadSheepFactory } from '../sheepMotion'
+import { createFlock } from './flock'
 import { FieldCamera, landmarks, walkable, WORLD } from './world'
 import { fieldInput } from './input'
 
@@ -18,13 +19,14 @@ function lightTexture() {
   return Texture.from(bitmap)
 }
 
-export async function createField(host: HTMLElement, minimal: () => boolean) {
+export async function createField(host: HTMLElement, minimal: () => boolean, populationMode = false) {
   const textures = new Map(await Promise.all(Object.entries(urls).map(async ([path,url]) =>
     [path.split('/').pop()!.replace('.webp',''), await Assets.load<Texture>(url)] as const)))
-  const rigs = await Promise.all([createSheepRig(), createSheepRig()])
+  const makeRig = await loadSheepFactory()
+  const rigs = populationMode ? [] : [makeRig(),makeRig()]
   const app = new Application()
   await app.init({ preference: 'webgl', resolution: Math.min(devicePixelRatio, 2), autoDensity: true,
-    antialias: true, autoStart: false, width: host.clientWidth, height: host.clientHeight })
+    antialias: false, autoStart: false, width: host.clientWidth, height: host.clientHeight })
   const canvas = app.canvas
   canvas.tabIndex = 0
   canvas.setAttribute('aria-label','밤 들판. 드래그하거나 방향키로 둘러보세요.')
@@ -43,8 +45,16 @@ export async function createField(host: HTMLElement, minimal: () => boolean) {
     return item
   }
   sprite(sky,'sky',0,0,WORLD.width,0,0)
-  sprite(hills,'hills',0,0,WORLD.width,0,0)
-  const grass = sprite(ground,'grass',0,0,WORLD.width,0,0)
+  // Skip transparent rows above the hill and grass silhouettes during compositing.
+  const cropped: Texture[] = []
+  for (const [name,top] of [['hills',470],['grass',610]] as const) {
+    const source = textures.get(name)!.source
+    const texture = new Texture({source,frame:new Rectangle(0,top,WORLD.width,WORLD.height-top)})
+    textures.set(name,texture)
+    cropped.push(texture)
+  }
+  sprite(hills,'hills',0,470,WORLD.width,0,0)
+  const grass = sprite(ground,'grass',0,610,WORLD.width,0,0)
   grass.tint = 0xc0d9d9
   ground.setChildIndex(grass,0)
   const glow = lightTexture()
@@ -92,6 +102,15 @@ export async function createField(host: HTMLElement, minimal: () => boolean) {
     return {rig,scale,direction:-1}
   })
   const culled = [...actors.children,...plants,...flies.map(f=>f.node)]
+  const flock = populationMode ? createFlock(actors,camera,makeRig) : undefined
+  function point(e:PointerEvent) {
+    if(e.buttons || e.pointerType==='touch') {flock?.interest(); return}
+    const rect=canvas.getBoundingClientRect()
+    flock?.interest({x:camera.x+(e.clientX-rect.left-camera.width/2)/camera.scale,
+      y:camera.y+(e.clientY-rect.top-camera.height/2)/camera.scale})
+  }
+  const leave = () => flock?.interest()
+  if(flock) {canvas.addEventListener('pointermove',point);canvas.addEventListener('pointerleave',leave)}
   let time = 0, meteorTime = 140
   let nextMeteor = 100
   let wasMinimal = false
@@ -131,6 +150,7 @@ export async function createField(host: HTMLElement, minimal: () => boolean) {
       animal.rig.draw(still ? (wasMinimal ? 0 : 1) : dt, still)
     })
     wasMinimal = still
+    flock?.update(dt,still)
     for (const [layer,depth] of [[sky,0.35],[hills,0.68],[ground,1]] as const) {
       const factor = still ? 1 : depth
       layer.scale.set(camera.scale)
@@ -154,20 +174,27 @@ export async function createField(host: HTMLElement, minimal: () => boolean) {
   const observer = new ResizeObserver(resize)
   observer.observe(host)
   const detach = fieldInput(canvas,camera,repaint)
-  const visibility = () => { if (document.hidden) app.stop(); else app.start() }
+  const visibility = () => {
+    flock?.visibility(document.hidden)
+    if (document.hidden) app.stop(); else app.start()
+  }
   app.ticker.add(ticker => paint(Math.min(ticker.deltaMS,50)/1000))
   document.addEventListener('visibilitychange',visibility)
   resize()
   visibility()
   return {
-    canvas, repaint,
+    canvas, repaint, flock,
     previewMeteor() { meteorTime = 0 },
     destroy() {
       observer.disconnect()
       detach()
+      canvas.removeEventListener('pointermove',point)
+      canvas.removeEventListener('pointerleave',leave)
+      flock?.destroy()
       document.removeEventListener('visibilitychange',visibility)
       app.destroy(true,{children:true})
       glow.destroy(true)
+      for(const texture of cropped) texture.destroy(false)
     },
   }
 }
