@@ -25,6 +25,11 @@ export interface Sheep extends Point {
   friend?: Friend; born: number; behavior: Behavior; remaining: number; direction: number
   target: Point; vx: number; vy: number; prevX: number; prevY: number; socialWait: number
 }
+export interface PopulationSnapshot {
+  animals: Sheep[]
+  counted: Array<{ sheep: Sheep; countedAt: number }>
+  seen: string[]
+}
 export class Neighbors {
   private cells = new Map<number, Sheep[]>()
   private key(x: number,y: number) { return Math.floor(x/96) + Math.floor(y/96)*32 }
@@ -59,6 +64,8 @@ export class Population {
   readonly limit: number
   readonly end: number
   private readonly seen = new Set<string>()
+  private readonly removed = new Map<string,{sheep:Sheep; countedAt:number}>()
+  readonly friends = new Map<string,Friend>()
   private paused = false
   private next: number
   counted = 0
@@ -67,12 +74,20 @@ export class Population {
   private readonly clock: () => number
   readonly random: () => number
   readonly start: number
-  constructor(start: number, minutes: number, interval: Interval, clock = Date.now, random = Math.random) {
+  constructor(start: number, minutes: number, interval: Interval, clock = Date.now, random = Math.random,
+    saved?: PopulationSnapshot, friends: Friend[] = []) {
     this.start=start; this.clock=clock; this.random=random; this.interval=interval
     this.end=start+minutes*60000
     this.limit=Math.ceil(minutes/interval)
     this.next=clock()+interval*60000
-    this.add()
+    for (const friend of friends) this.friends.set(friend.id,friend)
+    if (saved) {
+      for (const s of saved.animals) this.animals.set(s.id,s)
+      for (const entry of saved.counted) this.removed.set(entry.sheep.id,entry)
+      for (const id of saved.seen) this.seen.add(id)
+      this.counted=this.removed.size
+      this.grid.rebuild(this.animals.values())
+    } else this.add(this.returningFriend())
   }
   get total() { return this.seen.size }
   visibility(hidden: boolean) {
@@ -83,7 +98,22 @@ export class Population {
     const now=this.clock()
     if (this.paused || now<this.next) return
     this.next=now+this.interval*60000
-    this.add(this.friend && !this.seen.has(this.friend.id) && this.random()<0.15 ? this.friend : undefined)
+    return this.add(this.returningFriend())
+  }
+  private returningFriend() {
+    const eligible=[...this.friends.values()].filter(f=>!this.seen.has(f.id))
+    if (!eligible.length && this.friend && !this.seen.has(this.friend.id)) eligible.push(this.friend)
+    if (eligible.length && this.random()<0.15) return eligible[Math.floor(this.random()*eligible.length)]
+  }
+  snapshot(): PopulationSnapshot {
+    return structuredClone({animals:[...this.animals.values()],counted:[...this.removed.values()],seen:[...this.seen]})
+  }
+  rename(id:string, text:string) {
+    const s=this.animals.get(id), name=text.trim()
+    if (!s || !name || [...name].length>24) return false
+    s.friend={...(s.friend ?? {id,look:s.look,personality:s.personality,firstMet:s.born,lastMet:s.born,visits:1}),name}
+    this.friends.set(id,s.friend)
+    return true
   }
   add(friend?: Friend, personality?: Personality, seed?: number) {
     const now=this.clock()
@@ -110,11 +140,14 @@ export class Population {
       friend:visit,born:now,behavior:'idle',remaining:1+this.random()*3,direction:-1,target:best,
       vx:0,vy:0,prevX:best.x,prevY:best.y,socialWait:2+this.random()*8}
     this.animals.set(id,s); this.seen.add(id); this.grid.add(s)
-    if (visit) this.friend=visit
+    if (visit) { this.friend=visit; this.friends.set(visit.id,visit) }
     return s
   }
   count(id: string) {
-    if (!this.animals.delete(id)) return false
+    const sheep=this.animals.get(id)
+    if (!sheep) return false
+    this.removed.set(id,{sheep,countedAt:this.clock()})
+    this.animals.delete(id)
     this.counted++
     this.grid.rebuild(this.animals.values())
     return true

@@ -1,0 +1,752 @@
+{
+  "before": {
+    "record": {
+      "id": "2026-12-03",
+      "start": 1796302800000,
+      "end": 1796335200000,
+      "settings": {
+        "version": 1,
+        "start": "22:00",
+        "end": "07:00",
+        "interval": 10,
+        "idle": true,
+        "idleMinutes": 15
+      },
+      "phase": "active",
+      "lastActivity": 1796302814349,
+      "ending": null,
+      "endingAt": 0,
+      "duration": 8000,
+      "population": {
+        "animals": [
+          {
+            "x": 752,
+            "y": 833,
+            "id": "sheep-1796302800000-1",
+            "encounter": "1796302800000/sheep-1796302800000-1",
+            "look": {
+              "seed": 2179304899,
+              "version": 1,
+              "fleece": 16777215,
+              "breadth": 0.9290352146700025,
+              "ear": 0.8615562883764505,
+              "cheek": 0.9686314271856099,
+              "blinkPeriod": 5.40662497212179,
+              "phase": 1.876415451290086
+            },
+            "personality": "활발함",
+            "friend": {
+              "id": "sheep-1796302800000-1",
+              "look": {
+                "seed": 2179304899,
+                "version": 1,
+                "fleece": 16777215,
+                "breadth": 0.9290352146700025,
+                "ear": 0.8615562883764505,
+                "cheek": 0.9686314271856099,
+                "blinkPeriod": 5.40662497212179,
+                "phase": 1.876415451290086
+              },
+              "personality": "활발함",
+              "firstMet": 1796302801010,
+              "lastMet": 1796302801010,
+              "visits": 1,
+              "name": "구름"
+            },
+            "born": 1796302801010,
+            "behavior": "idle",
+            "remaining": 2.3158042748863643,
+            "direction": -1,
+            "target": {
+              "x": 850.5664407884173,
+              "y": 842.2794755760652
+            },
+            "vx": 0,
+            "vy": 0,
+            "prevX": 752,
+            "prevY": 833,
+            "socialWait": -8.5141279428663
+          },
+          {
+            "x": 714.6197876498529,
+            "y": 791.0733329950119,
+            "id": "sheep-1796302800000-2",
+            "encounter": "1796302800000/sheep-1796302800000-2",
+            "look": {
+              "seed": 207368062,
+              "version": 1,
+              "fleece": 16777215,
+              "breadth": 0.964249986410141,
+              "ear": 0.9244004850741475,
+              "cheek": 1.0274675052426754,
+              "blinkPeriod": 4.756113871862181,
+              "phase": 0.41359523478895427
+            },
+            "personality": "소심함",
+            "born": 1796303414432,
+            "behavior": "idle",
+            "remaining": 2.7938080834337597,
+            "direction": -1,
+            "target": {
+              "x": 714.6197876498529,
+              "y": 791.0733329950119
+            },
+            "vx": 0,
+            "vy": 0,
+            "prevX": 714.6197876498529,
+            "prevY": 791.0733329950119,
+            "socialWait": 5.124618539690214
+          }
+        ],
+        "counted": [],
+        "seen": [
+          "sheep-1796302800000-1",
+          "sheep-1796302800000-2"
+        ]
+      },
+      "camera": {
+        "x": 752,
+        "y": 617.75
+      },
+      "sceneryTime": 10.999874000000029,
+      "memoIds": [],
+      "stars": []
+    },
+    "album": [],
+    "encounters": [
+      {
+        "id": "sheep-1796302800000-1",
+        "countedAt": null
+      },
+      {
+        "id": "sheep-1796302800000-2",
+        "countedAt": null
+      }
+    ]
+  },
+  "counted": {
+    "record": {
+      "id": "2026-12-03",
+      "start": 1796302800000,
+      "end": 1796335200000,
+      "settings": {
+        "version": 1,
+        "start": "22:00",
+        "end": "07:00",
+        "interval": 10,
+        "idle": true,
+        "idleMinutes": 15
+      },
+      "phase": "active",
+      "lastActivity": 1796303415857,
+      "ending": null,
+      "endingAt": 0,
+      "duration": 8000,
+      "population": {
+        "animals": [
+          {
+            "x": 752,
+            "y": 833,
+            "id": "sheep-1796302800000-1",
+            "encounter": "1796302800000/sheep-1796302800000-1",
+            "look": {
+              "seed": 2179304899,
+              "version": 1,
+              "fleece": 16777215,
+              "breadth": 0.9290352146700025,
+              "ear": 0.8615562883764505,
+              "cheek": 0.9686314271856099,
+              "blinkPeriod": 5.40662497212179,
+              "phase": 1.876415451290086
+            },
+            "personality": "활발함",
+            "friend": {
+              "id": "sheep-1796302800000-1",
+              "look": {
+                "seed": 2179304899,
+                "version": 1,
+                "fleece": 16777215,
+                "breadth": 0.9290352146700025,
+                "ear": 0.8615562883764505,
+                "cheek": 0.9686314271856099,
+                "blinkPeriod": 5.40662497212179,
+                "phase": 1.876415451290086
+              },
+              "personality": "활발함",
+              "firstMet": 1796302801010,
+              "lastMet": 1796302801010,
+              "visits": 1,
+              "name": "구름"
+            },
+            "born": 1796302801010,
+            "behavior": "idle",
+            "remaining": 0.9158042748863644,
+            "direction": -1,
+            "target": {
+              "x": 850.5664407884173,
+              "y": 842.2794755760652
+            },
+            "vx": 0,
+            "vy": 0,
+            "prevX": 752,
+            "prevY": 833,
+            "socialWait": -9.914127942866296
+          }
+        ],
+        "counted": [
+          {
+            "sheep": {
+              "x": 714.6197876498529,
+              "y": 791.0733329950119,
+              "id": "sheep-1796302800000-2",
+              "encounter": "1796302800000/sheep-1796302800000-2",
+              "look": {
+                "seed": 207368062,
+                "version": 1,
+                "fleece": 16777215,
+                "breadth": 0.964249986410141,
+                "ear": 0.9244004850741475,
+                "cheek": 1.0274675052426754,
+                "blinkPeriod": 4.756113871862181,
+                "phase": 0.41359523478895427
+              },
+              "personality": "소심함",
+              "born": 1796303414432,
+              "behavior": "idle",
+              "remaining": 1.3938080834337594,
+              "direction": -1,
+              "target": {
+                "x": 714.6197876498529,
+                "y": 791.0733329950119
+              },
+              "vx": 0,
+              "vy": 0,
+              "prevX": 714.6197876498529,
+              "prevY": 791.0733329950119,
+              "socialWait": 3.724618539690213
+            },
+            "countedAt": 1796303415857
+          }
+        ],
+        "seen": [
+          "sheep-1796302800000-1",
+          "sheep-1796302800000-2"
+        ]
+      },
+      "camera": {
+        "x": 752,
+        "y": 617.75
+      },
+      "sceneryTime": 12.399774000000049,
+      "memoIds": [],
+      "stars": []
+    },
+    "album": [],
+    "encounters": [
+      {
+        "id": "sheep-1796302800000-1",
+        "countedAt": null
+      },
+      {
+        "id": "sheep-1796302800000-2",
+        "countedAt": 1796303415857
+      }
+    ]
+  },
+  "quiet": {
+    "record": {
+      "id": "2026-12-03",
+      "start": 1796302800000,
+      "end": 1796335200000,
+      "settings": {
+        "version": 1,
+        "start": "22:00",
+        "end": "07:00",
+        "interval": 10,
+        "idle": true,
+        "idleMinutes": 15
+      },
+      "phase": "suspended",
+      "lastActivity": 1796304316023,
+      "ending": "quiet",
+      "endingAt": 1796305516024,
+      "duration": 8000,
+      "population": {
+        "animals": [
+          {
+            "x": 752,
+            "y": 833,
+            "id": "sheep-1796302800000-1",
+            "encounter": "1796302800000/sheep-1796302800000-1",
+            "look": {
+              "seed": 2179304899,
+              "version": 1,
+              "fleece": 16777215,
+              "breadth": 0.9290352146700025,
+              "ear": 0.8615562883764505,
+              "cheek": 0.9686314271856099,
+              "blinkPeriod": 5.40662497212179,
+              "phase": 1.876415451290086
+            },
+            "personality": "활발함",
+            "friend": {
+              "id": "sheep-1796302800000-1",
+              "look": {
+                "seed": 2179304899,
+                "version": 1,
+                "fleece": 16777215,
+                "breadth": 0.9290352146700025,
+                "ear": 0.8615562883764505,
+                "cheek": 0.9686314271856099,
+                "blinkPeriod": 5.40662497212179,
+                "phase": 1.876415451290086
+              },
+              "personality": "활발함",
+              "firstMet": 1796302801010,
+              "lastMet": 1796302801010,
+              "visits": 1,
+              "name": "구름"
+            },
+            "born": 1796302801010,
+            "behavior": "idle",
+            "remaining": 1.4806079278313393,
+            "direction": -1,
+            "target": {
+              "x": 793.1691844249837,
+              "y": 883.1227714893038
+            },
+            "vx": 0,
+            "vy": 0,
+            "prevX": 752,
+            "prevY": 833,
+            "socialWait": -12.914127942866285
+          }
+        ],
+        "counted": [
+          {
+            "sheep": {
+              "x": 714.6197876498529,
+              "y": 791.0733329950119,
+              "id": "sheep-1796302800000-2",
+              "encounter": "1796302800000/sheep-1796302800000-2",
+              "look": {
+                "seed": 207368062,
+                "version": 1,
+                "fleece": 16777215,
+                "breadth": 0.964249986410141,
+                "ear": 0.9244004850741475,
+                "cheek": 1.0274675052426754,
+                "blinkPeriod": 4.756113871862181,
+                "phase": 0.41359523478895427
+              },
+              "personality": "소심함",
+              "born": 1796303414432,
+              "behavior": "idle",
+              "remaining": 1.3938080834337594,
+              "direction": -1,
+              "target": {
+                "x": 714.6197876498529,
+                "y": 791.0733329950119
+              },
+              "vx": 0,
+              "vy": 0,
+              "prevX": 714.6197876498529,
+              "prevY": 791.0733329950119,
+              "socialWait": 3.724618539690213
+            },
+            "countedAt": 1796303415857
+          }
+        ],
+        "seen": [
+          "sheep-1796302800000-1",
+          "sheep-1796302800000-2"
+        ]
+      },
+      "camera": {
+        "x": 752,
+        "y": 617.75
+      },
+      "sceneryTime": 18.199612000000126,
+      "memoIds": [],
+      "stars": []
+    },
+    "album": [
+      {
+        "id": "2026-12-03",
+        "ending": "quiet",
+        "phase": "suspended"
+      }
+    ],
+    "encounters": [
+      {
+        "id": "sheep-1796302800000-1",
+        "countedAt": null
+      },
+      {
+        "id": "sheep-1796302800000-2",
+        "countedAt": 1796303415857
+      }
+    ]
+  },
+  "resumed": {
+    "record": {
+      "id": "2026-12-03",
+      "start": 1796302800000,
+      "end": 1796335200000,
+      "settings": {
+        "version": 1,
+        "start": "22:00",
+        "end": "07:00",
+        "interval": 10,
+        "idle": true,
+        "idleMinutes": 15
+      },
+      "phase": "active",
+      "lastActivity": 1796305525299,
+      "ending": null,
+      "endingAt": 0,
+      "duration": 8000,
+      "population": {
+        "animals": [
+          {
+            "x": 752,
+            "y": 833,
+            "id": "sheep-1796302800000-1",
+            "encounter": "1796302800000/sheep-1796302800000-1",
+            "look": {
+              "seed": 2179304899,
+              "version": 1,
+              "fleece": 16777215,
+              "breadth": 0.9290352146700025,
+              "ear": 0.8615562883764505,
+              "cheek": 0.9686314271856099,
+              "blinkPeriod": 5.40662497212179,
+              "phase": 1.876415451290086
+            },
+            "personality": "활발함",
+            "friend": {
+              "id": "sheep-1796302800000-1",
+              "look": {
+                "seed": 2179304899,
+                "version": 1,
+                "fleece": 16777215,
+                "breadth": 0.9290352146700025,
+                "ear": 0.8615562883764505,
+                "cheek": 0.9686314271856099,
+                "blinkPeriod": 5.40662497212179,
+                "phase": 1.876415451290086
+              },
+              "personality": "활발함",
+              "firstMet": 1796302801010,
+              "lastMet": 1796302801010,
+              "visits": 1,
+              "name": "구름"
+            },
+            "born": 1796302801010,
+            "behavior": "idle",
+            "remaining": 1.4806079278313393,
+            "direction": -1,
+            "target": {
+              "x": 793.1691844249837,
+              "y": 883.1227714893038
+            },
+            "vx": 0,
+            "vy": 0,
+            "prevX": 752,
+            "prevY": 833,
+            "socialWait": -12.914127942866285
+          }
+        ],
+        "counted": [
+          {
+            "sheep": {
+              "x": 714.6197876498529,
+              "y": 791.0733329950119,
+              "id": "sheep-1796302800000-2",
+              "encounter": "1796302800000/sheep-1796302800000-2",
+              "look": {
+                "seed": 207368062,
+                "version": 1,
+                "fleece": 16777215,
+                "breadth": 0.964249986410141,
+                "ear": 0.9244004850741475,
+                "cheek": 1.0274675052426754,
+                "blinkPeriod": 4.756113871862181,
+                "phase": 0.41359523478895427
+              },
+              "personality": "소심함",
+              "born": 1796303414432,
+              "behavior": "idle",
+              "remaining": 1.3938080834337594,
+              "direction": -1,
+              "target": {
+                "x": 714.6197876498529,
+                "y": 791.0733329950119
+              },
+              "vx": 0,
+              "vy": 0,
+              "prevX": 714.6197876498529,
+              "prevY": 791.0733329950119,
+              "socialWait": 3.724618539690213
+            },
+            "countedAt": 1796303415857
+          }
+        ],
+        "seen": [
+          "sheep-1796302800000-1",
+          "sheep-1796302800000-2"
+        ]
+      },
+      "camera": {
+        "x": 752,
+        "y": 617.75
+      },
+      "sceneryTime": 18.199612000000126,
+      "memoIds": [],
+      "stars": []
+    },
+    "album": [
+      {
+        "id": "2026-12-03",
+        "ending": "quiet",
+        "phase": "suspended"
+      }
+    ],
+    "encounters": [
+      {
+        "id": "sheep-1796302800000-1",
+        "countedAt": null
+      },
+      {
+        "id": "sheep-1796302800000-2",
+        "countedAt": 1796303415857
+      }
+    ]
+  },
+  "dawn": {
+    "record": {
+      "id": "2026-12-03",
+      "start": 1796302800000,
+      "end": 1796335200000,
+      "settings": {
+        "version": 1,
+        "start": "22:00",
+        "end": "07:00",
+        "interval": 10,
+        "idle": true,
+        "idleMinutes": 15
+      },
+      "phase": "complete",
+      "lastActivity": 1796305525299,
+      "ending": "dawn",
+      "endingAt": 1796335200000,
+      "duration": 8000,
+      "population": {
+        "animals": [
+          {
+            "x": 752,
+            "y": 833,
+            "id": "sheep-1796302800000-1",
+            "encounter": "1796302800000/sheep-1796302800000-1",
+            "look": {
+              "seed": 2179304899,
+              "version": 1,
+              "fleece": 16777215,
+              "breadth": 0.9290352146700025,
+              "ear": 0.8615562883764505,
+              "cheek": 0.9686314271856099,
+              "blinkPeriod": 5.40662497212179,
+              "phase": 1.876415451290086
+            },
+            "personality": "활발함",
+            "friend": {
+              "id": "sheep-1796302800000-1",
+              "look": {
+                "seed": 2179304899,
+                "version": 1,
+                "fleece": 16777215,
+                "breadth": 0.9290352146700025,
+                "ear": 0.8615562883764505,
+                "cheek": 0.9686314271856099,
+                "blinkPeriod": 5.40662497212179,
+                "phase": 1.876415451290086
+              },
+              "personality": "활발함",
+              "firstMet": 1796302801010,
+              "lastMet": 1796302801010,
+              "visits": 1,
+              "name": "구름"
+            },
+            "born": 1796302801010,
+            "behavior": "idle",
+            "remaining": 1.0806079278313394,
+            "direction": -1,
+            "target": {
+              "x": 793.1691844249837,
+              "y": 883.1227714893038
+            },
+            "vx": 0,
+            "vy": 0,
+            "prevX": 752,
+            "prevY": 833,
+            "socialWait": -13.314127942866284
+          }
+        ],
+        "counted": [
+          {
+            "sheep": {
+              "x": 714.6197876498529,
+              "y": 791.0733329950119,
+              "id": "sheep-1796302800000-2",
+              "encounter": "1796302800000/sheep-1796302800000-2",
+              "look": {
+                "seed": 207368062,
+                "version": 1,
+                "fleece": 16777215,
+                "breadth": 0.964249986410141,
+                "ear": 0.9244004850741475,
+                "cheek": 1.0274675052426754,
+                "blinkPeriod": 4.756113871862181,
+                "phase": 0.41359523478895427
+              },
+              "personality": "소심함",
+              "born": 1796303414432,
+              "behavior": "idle",
+              "remaining": 1.3938080834337594,
+              "direction": -1,
+              "target": {
+                "x": 714.6197876498529,
+                "y": 791.0733329950119
+              },
+              "vx": 0,
+              "vy": 0,
+              "prevX": 714.6197876498529,
+              "prevY": 791.0733329950119,
+              "socialWait": 3.724618539690213
+            },
+            "countedAt": 1796303415857
+          }
+        ],
+        "seen": [
+          "sheep-1796302800000-1",
+          "sheep-1796302800000-2"
+        ]
+      },
+      "camera": {
+        "x": 752,
+        "y": 617.75
+      },
+      "sceneryTime": 18.63284800000013,
+      "memoIds": [],
+      "stars": []
+    },
+    "album": [
+      {
+        "id": "2026-12-03",
+        "ending": "dawn",
+        "phase": "complete"
+      }
+    ],
+    "encounters": [
+      {
+        "id": "sheep-1796302800000-1",
+        "countedAt": null
+      },
+      {
+        "id": "sheep-1796302800000-2",
+        "countedAt": 1796303415857
+      }
+    ]
+  },
+  "next": {
+    "record": {
+      "id": "2026-12-04",
+      "start": 1796389200000,
+      "end": 1796421600000,
+      "settings": {
+        "version": 1,
+        "start": "22:00",
+        "end": "07:00",
+        "interval": 10,
+        "idle": true,
+        "idleMinutes": 15
+      },
+      "phase": "complete",
+      "lastActivity": 1796389201000,
+      "ending": "quiet",
+      "endingAt": 1796390401002,
+      "duration": 450,
+      "population": {
+        "animals": [
+          {
+            "x": 752,
+            "y": 833,
+            "id": "sheep-1796389200000-1",
+            "encounter": "1796389200000/sheep-1796389200000-1",
+            "look": {
+              "seed": 2437381867,
+              "version": 1,
+              "fleece": 16772818,
+              "breadth": 1.0409555657580496,
+              "ear": 0.8219446592032909,
+              "cheek": 1.0262816093582658,
+              "blinkPeriod": 3.4725414278451354,
+              "phase": 5.131437841849402
+            },
+            "personality": "느긋함",
+            "born": 1796389201000,
+            "behavior": "idle",
+            "remaining": 3.676864322730409,
+            "direction": -1,
+            "target": {
+              "x": 752,
+              "y": 833
+            },
+            "vx": 0,
+            "vy": 0,
+            "prevX": 752,
+            "prevY": 833,
+            "socialWait": 5.044892767603006
+          }
+        ],
+        "counted": [],
+        "seen": [
+          "sheep-1796389200000-1"
+        ]
+      },
+      "camera": {
+        "x": 780,
+        "y": 555
+      },
+      "sceneryTime": 0.016572000000000118,
+      "memoIds": [],
+      "stars": []
+    },
+    "album": [
+      {
+        "id": "2026-12-03",
+        "ending": "dawn",
+        "phase": "complete"
+      },
+      {
+        "id": "2026-12-04",
+        "ending": "quiet",
+        "phase": "complete"
+      }
+    ],
+    "encounters": [
+      {
+        "id": "sheep-1796302800000-1",
+        "countedAt": null
+      },
+      {
+        "id": "sheep-1796302800000-2",
+        "countedAt": 1796303415857
+      },
+      {
+        "id": "sheep-1796389200000-1",
+        "countedAt": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+import type { Night } from '../../core/night/session'
+import type { Population } from '../../core/sheep/population'
+
+export interface NightField {
+  record:Night
+  world:Population
+  now():number
+  enabled():boolean
+  tap(id:string):void
+  hold(id:string):void
+}

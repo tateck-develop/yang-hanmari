@@ -3,6 +3,9 @@ import { loadSheepFactory } from '../sheepMotion'
 import { createFlock } from './flock'
 import { FieldCamera, landmarks, walkable, WORLD } from './world'
 import { fieldInput } from './input'
+import type { NightField } from './nightField'
+import { opaqueAt } from './pick'
+import { countEffects } from './countEffects'
 
 const urls = import.meta.glob<string>('../../assets/field/*.webp', { eager: true, query: '?url', import: 'default' })
 
@@ -19,11 +22,11 @@ function lightTexture() {
   return Texture.from(bitmap)
 }
 
-export async function createField(host: HTMLElement, minimal: () => boolean, populationMode = false) {
+export async function createField(host: HTMLElement, minimal: () => boolean, populationMode = false, night?:NightField) {
   const textures = new Map(await Promise.all(Object.entries(urls).map(async ([path,url]) =>
     [path.split('/').pop()!.replace('.webp',''), await Assets.load<Texture>(url)] as const)))
   const makeRig = await loadSheepFactory()
-  const rigs = populationMode ? [] : [makeRig(),makeRig()]
+  const rigs = populationMode || night ? [] : [makeRig(),makeRig()]
   const app = new Application()
   await app.init({ preference: 'webgl', resolution: Math.min(devicePixelRatio, 2), autoDensity: true,
     antialias: false, autoStart: false, width: host.clientWidth, height: host.clientHeight })
@@ -31,12 +34,16 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
   canvas.tabIndex = 0
   canvas.setAttribute('aria-label','밤 들판. 드래그하거나 방향키로 둘러보세요.')
   const camera = new FieldCamera()
+  if(night){camera.x=night.record.camera.x;camera.y=night.record.camera.y}
   const sky = new Container(), hills = new Container(), ground = new Container()
   const scenery = new Container()
   const actors = new Container(), foreground = new Container(), overlay = new Container()
   scenery.sortableChildren = true
   actors.sortableChildren = true
   ground.addChild(scenery, actors, foreground)
+  const effectLayer=new Container()
+  if(night)ground.addChildAt(effectLayer,2)
+  const effects=countEffects(effectLayer)
   app.stage.addChild(sky, hills, ground, overlay)
   function sprite(parent: Container, name: string, x: number, y: number, width: number, ax = 0.5, ay = 1) {
     const item = new Sprite(textures.get(name))
@@ -47,6 +54,15 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
     return item
   }
   sprite(sky,'sky',0,0,WORLD.width,0,0)
+  let sunrise:Sprite|undefined
+  if(night){
+    const bitmap=document.createElement('canvas')
+    bitmap.width=2;bitmap.height=128
+    const ctx=bitmap.getContext('2d')!, gradient=ctx.createLinearGradient(0,0,0,128)
+    gradient.addColorStop(0,'#afa3c9');gradient.addColorStop(.7,'#f4c5a9');gradient.addColorStop(1,'#ffe8c7')
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,2,128)
+    sunrise=new Sprite(Texture.from(bitmap));sunrise.setSize(WORLD.width,WORLD.height);sunrise.alpha=0;sky.addChild(sunrise)
+  }
   // Skip transparent rows above the hill and grass silhouettes during compositing.
   const cropped: Texture[] = []
   for (const [name,top] of [['hills',470],['grass',610]] as const) {
@@ -68,16 +84,34 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
     return s
   }
   const moonGlow = light(sky,862,308,130)
-  sprite(sky,'moon',862,308,79,0.5,0.5)
+  const moon=sprite(sky,'moon',862,308,79,0.5,0.5)
   const clouds = [[413,426,210],[721,425,81],[1075,452,197],[42,385,170],[1380,492,185]].map(
     ([x,y,w]) => ({x, node:sprite(sky,'cloud',x,y,w)}))
   clouds.forEach(({node},i) => { node.alpha = i % 2 ? 0.72 : 0.86; if (i % 2) node.scale.x *= -1 })
   const meteor = new Graphics().moveTo(32,-17).lineTo(0,0).stroke({ width: 2, color: 0xffe7b9 })
     .circle(0,0,3).fill(0xffeac1)
   sky.addChild(meteor)
+  let lantern:Sprite|undefined
+  let dawnWater:Sprite|undefined
   for (const [name, prop] of Object.entries(landmarks)) {
     const s = sprite(scenery,name,prop.x,prop.y,prop.width)
     s.zIndex = prop.y
+    if(name==='lantern')lantern=s
+    // The approved pond includes a painted crescent. Dissolve its reflection with the moon.
+    if(night && name==='pond'){
+      const surface=document.createElement('canvas')
+      surface.width=s.texture.width;surface.height=s.texture.height
+      const ctx=surface.getContext('2d')!, w=surface.width, h=surface.height
+      ctx.drawImage(s.texture.source.resource as CanvasImageSource,w*.52,0,1,h,0,0,w,h)
+      ctx.save();ctx.scale(w*.16,h*.24)
+      const x=.65/.16,y=.62/.24,mask=ctx.createRadialGradient(x,y,.68,x,y,1)
+      mask.addColorStop(0,'white');mask.addColorStop(1,'transparent')
+      ctx.globalCompositeOperation='destination-in';ctx.fillStyle=mask
+      ctx.fillRect(0,0,w,h);ctx.restore()
+      dawnWater=new Sprite(Texture.from(surface));dawnWater.anchor.copyFrom(s.anchor)
+      dawnWater.position.copyFrom(s.position);dawnWater.scale.copyFrom(s.scale)
+      dawnWater.zIndex=s.zIndex;dawnWater.alpha=0;scenery.addChild(dawnWater)
+    }
   }
   const lamp = light(scenery,landmarks.lantern.x + 11,landmarks.lantern.y - 49,70)
   lamp.zIndex = landmarks.lantern.y + 1
@@ -117,7 +151,7 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
     return {rig,scale,direction:-1}
   })
   const culled = [...scenery.children.filter(item => item !== grass), ...actors.children, ...foreground.children]
-  const flock = populationMode ? createFlock(actors,camera,makeRig) : undefined
+  const flock = populationMode || night ? createFlock(actors,camera,makeRig,night) : undefined
   function point(e:PointerEvent) {
     if(e.buttons || e.pointerType==='touch') {flock?.interest(); return}
     const rect=canvas.getBoundingClientRect()
@@ -126,13 +160,15 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
   }
   const leave = () => flock?.interest()
   if(flock) {canvas.addEventListener('pointermove',point);canvas.addEventListener('pointerleave',leave)}
-  let time = 0, meteorTime = 140
+  let time = night?.record.sceneryTime ?? 0, meteorTime = 140
   let nextMeteor = 100
   let wasMinimal = false
   function paint(dt: number) {
     const still = minimal()
+    const ending=night?.record.ending
+    const progress=night && ending ? Math.min(1,Math.max(0,(night.now()-night.record.endingAt)/night.record.duration)) : 0
     if (!still) {
-      time += dt
+      time += dt*(1-progress)
       meteorTime += dt
       nextMeteor -= dt
       if (nextMeteor <= 0) { meteorTime = 0; nextMeteor = 90 + Math.random() * 210 }
@@ -141,14 +177,24 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
     clouds.forEach(({x,node},i) => { node.x = x + 29 * wave(160, i) })
     moonGlow.alpha = 0.24 + 0.05 * wave(20)
     lamp.alpha = 0.30 + 0.10 * wave(6)
+    if(night && lantern){
+      const shade=Math.round(255-163*progress)
+      lantern.tint=(shade<<16)|(shade<<8)|Math.round(255-108*progress)
+    }
+    if(ending){lamp.alpha*=1-progress;canvas.style.filter=ending==='quiet' ? 'brightness('+(1-.62*progress)+')' : ''}
+    else if(night)canvas.style.filter=''
+    moon.alpha=ending==='dawn'?1-progress:1
+    moonGlow.alpha*=moon.alpha
+    if(sunrise)sunrise.alpha=ending==='dawn'?progress:0
+    if(dawnWater)dawnWater.alpha=ending==='dawn'?progress:0
     water.alpha = 0.23 + 0.09 * wave(8)
     water.scale.x = 1 + 0.12 * wave(8)
     plants.forEach((p,i) => { p.rotation = 0.035 * wave(9,i) })
     flies.forEach(({x,y,node},i) => {
       node.position.set(x + 9 * wave(11,i), y + 5 * wave(7,i))
-      node.alpha = 0.48 + 0.4 * wave(5+i,i)
+      node.alpha = (0.48 + 0.4 * wave(5+i,i))*(1-progress)
     })
-    meteor.visible = !still && meteorTime < 2.7
+    meteor.visible = !ending && !still && meteorTime < 2.7
     if (meteor.visible) {
       meteor.position.set(854 - 52 * meteorTime, 320 + 29 * meteorTime)
       meteor.alpha = Math.sin(Math.PI * meteorTime / 2.7)
@@ -166,6 +212,7 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
     })
     wasMinimal = still
     flock?.update(dt,still)
+    effects.update(dt)
     for (const [layer,depth] of [[sky,0.35],[hills,0.68],[ground,1]] as const) {
       const factor = still ? 1 : depth
       layer.scale.set(camera.scale)
@@ -179,7 +226,14 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
     }
   }
   function repaint() { paint(0); app.render() }
+  const detach = fieldInput(canvas,camera,repaint,night && {
+    enabled:night.enabled,
+    pick(x,y){return opaqueAt(foreground,{x,y})?undefined:flock?.pick(x,y)},
+    tap(id){if(night.world.animals.has(id)){flock?.blink(id);night.tap(id)}},
+    hold:night.hold,
+  })
   function resize() {
+    detach.cancel()
     const {clientWidth:w,clientHeight:h} = host
     if (!w || !h) return
     camera.resize(w,h)
@@ -188,8 +242,8 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
   }
   const observer = new ResizeObserver(resize)
   observer.observe(host)
-  const detach = fieldInput(canvas,camera,repaint)
   const visibility = () => {
+    detach.cancel()
     flock?.visibility(document.hidden)
     if (document.hidden) app.stop(); else app.start()
   }
@@ -199,16 +253,26 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
   visibility()
   return {
     canvas, repaint, flock,
+    cancel:detach.cancel,
+    snapshot(){return {camera:{x:camera.x,y:camera.y},sceneryTime:time}},
+    counted(id:string,x:number,y:number,n:number){
+      detach.cancel();flock?.release(id);effects.play(x,y-30,n,minimal())
+    },
     previewMeteor() { meteorTime = 0 },
     destroy() {
       observer.disconnect()
-      detach()
+      detach.destroy()
       canvas.removeEventListener('pointermove',point)
       canvas.removeEventListener('pointerleave',leave)
       flock?.destroy()
       document.removeEventListener('visibilitychange',visibility)
+      const dawnTexture=sunrise?.texture
+      const waterTexture=dawnWater?.texture
       app.destroy(true,{children:true})
       glow.destroy(true)
+      dawnTexture?.destroy(true)
+      waterTexture?.destroy(true)
+      if(!night)effectLayer.destroy()
       for(const texture of cropped) texture.destroy(false)
     },
   }

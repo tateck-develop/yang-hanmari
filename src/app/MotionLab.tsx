@@ -2,25 +2,15 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } fr
 import { createSheepMotion, poses, type Pose } from '../scene/sheepMotion'
 import './motion.css'
 
-const effects = ['솜구름 클러스터', '드리미 스파클', '구름 꼬리 트레일'] as const
-function particles(kind: number) {
-  const total = matchMedia('(prefers-reduced-motion: reduce)').matches ? 3 : kind === 1 ? 14 : 8
-  return Array.from({ length: total }, (_, i) => {
-    const angle = Math.PI * 2 * i / total + Math.random() * 0.4
-    const distance = 25 + Math.random() * 75
-    return {
-      spark: kind === 1 && i % 2 === 1,
-      style: {
-        left: (Math.random() - 0.5) * 20, top: (Math.random() - 0.5) * 15,
-        '--s': (16 + Math.random() * 32) + 'px',
-        '--dx': (kind === 2 ? 30 + i * 9 : Math.cos(angle) * distance) + 'px',
-        '--dy': (kind === 2 ? -20 - i * 8 : Math.sin(angle) * distance - 25) + 'px',
-        animationDelay: i * 0.035 + 's',
-      } as CSSProperties,
-    }
-  })
-}
+import { effectNames as effects, effectKind, particleSpecs } from '../core/sheep/effects'
 
+function particles(kind: number) {
+  return particleSpecs(kind,matchMedia('(prefers-reduced-motion: reduce)').matches).map((p)=>({
+    spark:p.spark,
+    style:{left:p.x,top:p.y,'--s':p.size+'px','--dx':p.dx+'px','--dy':p.dy+'px',
+      animationDelay:p.delay+'s'} as CSSProperties,
+  }))
+}
 export function MotionLab() {
   const host = useRef<HTMLSpanElement>(null)
   const rig = useRef<Awaited<ReturnType<typeof createSheepMotion>> | null>(null)
@@ -66,7 +56,7 @@ export function MotionLab() {
   function playEffect(index?: number) {
     if (!rig.current) return
     const roll = Math.random()
-    const kind = index ?? (roll < 0.5 ? 0 : roll < 0.8 ? 1 : 2)
+    const kind = index ?? effectKind(roll)
     clearTimeout(timer.current)
     rig.current.setVisible(false)
     setBurst(particles(kind))

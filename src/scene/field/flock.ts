@@ -3,11 +3,13 @@ import { stepFlock } from '../../core/sheep/behavior'
 import type { Container } from 'pixi.js'
 import type { loadSheepFactory } from '../sheepMotion'
 import type { FieldCamera } from './world'
+import type { NightField } from './nightField'
+import { opaqueAt } from './pick'
 
 type Factory = Awaited<ReturnType<typeof loadSheepFactory>>
-export function createFlock(actors: Container, camera: FieldCamera, makeRig: Factory) {
+export function createFlock(actors: Container, camera: FieldCamera, makeRig: Factory, night?:NightField) {
   let offset = 0
-  const now = () => Date.now()+offset
+  const now = night?.now ?? (() => Date.now()+offset)
   function session(interval:Interval) {
     const sessionStart=now()
     const population=new Population(sessionStart,540,interval,now)
@@ -15,7 +17,7 @@ export function createFlock(actors: Container, camera: FieldCamera, makeRig: Fac
       firstMet:sessionStart-2*86400000,lastMet:sessionStart-86400000,visits:2}
     return population
   }
-  let world = session(10)
+  let world = night?.world ?? session(10)
   const visuals = new Map<string,{rig: ReturnType<Factory>; age:number; lag:number}>()
   let accumulator=0, frame=0, selected='', interest: Point | undefined
   const step=0.2
@@ -34,8 +36,8 @@ export function createFlock(actors: Container, camera: FieldCamera, makeRig: Fac
     if(s) { selected=id; camera.x=s.x; camera.y=s.y-85; camera.pan(0,0) }
   }
   function update(dt:number, minimal:boolean) {
-    world.poll()
-    if(!minimal) accumulator+=dt
+    if(!night)world.poll()
+    if(!minimal && (!night || night.record.phase==='active')) accumulator+=dt
     while(accumulator>=step) { stepFlock(world,step,interest); accumulator-=step }
     frame++
     let index=0
@@ -66,18 +68,37 @@ export function createFlock(actors: Container, camera: FieldCamera, makeRig: Fac
       node.scale.set(-s.direction*size,size)
       visual.age+=dt
       node.alpha=minimal ? 1 : Math.min(1,visual.age/0.8)
-      visual.rig.setPose(s.behavior)
+      const record=night?.record
+      let pose=s.behavior
+      if(record?.ending){
+        const progress=(now()-record.endingAt)/record.duration
+        const t=progress-(index%7)*.045
+        if(record.ending==='quiet' && t>0)pose=t>.4?'sleep':t>.18?'rest':'sit'
+        if(record.ending==='dawn')pose=t>.55?'rest':'stretch'
+      }
+      visual.rig.setPose(pose)
       visual.lag+=dt
       // Stagger articulation under load. Feet positions and depth update each frame.
       const cadence=world.animals.size>100 ? 4 : world.animals.size>50 ? 2 : 1
       if(reentered || (frame+index)%cadence===0) {
-        visual.rig.draw(minimal ? 0 : Math.min(0.3,visual.lag),minimal)
+        visual.rig.draw(minimal ? (record?.ending ? 1 : 0) : Math.min(0.3,visual.lag),minimal)
         visual.lag=0
       }
     }
   }
   return {
     update, reset, focus,
+    release,
+    blink(id:string){visuals.get(id)?.rig.blink()},
+    pick(x:number,y:number) {
+      actors.sortChildren()
+      for(let i=actors.children.length-1;i>=0;i--){
+        const node=actors.children[i]
+        if(node.label==='sheep' && opaqueAt(node,{x,y})){
+          for(const [id,v] of visuals)if(v.rig.sheep===node)return id
+        }
+      }
+    },
     interest(point?:Point) {interest=point},
     visibility(hidden:boolean) {world.visibility(hidden);accumulator=0;interest=undefined},
     advance() { offset+=world.interval*60000; world.poll() },
