@@ -1,0 +1,13 @@
+.field-lab { position: fixed; inset: 0; padding: 0; margin: 0; max-width: none; background: #333f65; }
+.field-viewport { position: absolute; inset: 0; overflow: hidden; }
+.field-viewport canvas { display: block; touch-action: none; cursor: grab; }
+.field-viewport canvas:active { cursor: grabbing; }
+.field-viewport canvas:focus-visible { outline: 3px solid #ffe2a4; outline-offset: -4px; }
+.field-tools, .field-lab > p { position: absolute; color: #fff3e3; background: #293358e8; border-radius: 14px; }
+.field-tools { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); max-width: min(280px, 85vw); font-size: 14px; }
+.field-tools summary { cursor: pointer; padding: 12px 16px; min-height: 44px; }
+.field-tools p { margin: 0 16px 10px; line-height: 1.6; }
+.field-tools label, .field-tools button { min-height: 44px; display: flex; gap: 8px; align-items: center; margin-inline: 14px; }
+.field-tools button { background: #fff1da; color: #343955; border: 0; border-radius: 8px; margin-bottom: 14px; padding-inline: 12px; cursor: pointer; }
+.field-tools :focus-visible { outline-color: #ffe2a4; }
+.field-lab > p { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 14px; }

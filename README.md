@@ -20,6 +20,8 @@ npm run dev
 
 캐릭터 모션 검증은 같은 주소에 `/?motion`을 붙여 연다. 자세 버튼을 바꾸면 현재 자세에서 다음 자세로 전환된다. 양을 길게 누르거나 ‘무작위 재생’을 선택하면 세기 효과가 나타난 뒤 양이 다시 표시된다. [외형 비교](docs/validation/motion/comparison.jpg)와 [모션 영상](docs/validation/motion/motion.mp4)에서 검증 당시 모습을 확인할 수 있다.
 
+밤 들판 검증은 `/?field`에서 연다. 화면을 터치·마우스로 드래그하거나 캔버스에 초점을 두고 방향키로 이동한다. 왼쪽 위 **들판 점검**에서 모션 최소화와 별똥별 미리보기를 조작할 수 있다. 시스템에서 모션 감소를 사용하면 최소화가 우선한다.
+
 - `npm run typecheck`는 앱과 Vite 설정의 TypeScript 타입을 검사한다.
 - `npm run build`는 타입 검사 후 정적 파일을 `dist/`에 생성한다. `npm run preview`로 빌드 결과를 열 수 있다.
 - `src/main.tsx`는 React 진입점, `src/app/`은 점검 화면, `src/scene/`은 PixiJS 초기화와 자원 해제, `src/styles/`는 CSS 변수와 공통 스타일을 담당한다.

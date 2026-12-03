@@ -18,17 +18,11 @@ const posture = {
   sleep: [27, 47, -0.03, 1],
 } satisfies Record<Pose, number[]>
 
-export async function createSheepMotion() {
+export async function createSheepRig() {
   const urls = [bodyUrl, faceUrl, blinkUrl, earUrl, legUrl, tailUrl]
   const textures = await Promise.all(urls.map(url => Assets.load<Texture>(url)))
   const [wool, awake, closed, ear, hoof, tuft] = textures
-  const app = new Application()
-  await app.init({ width: 480, height: 300, backgroundAlpha: 0, antialias: true,
-    resolution: Math.min(devicePixelRatio, 2), preference: 'webgl', autoStart: false })
   const sheep = new Container()
-  app.stage.addChild(sheep)
-  sheep.position.set(240, 242)
-  sheep.scale.set(1.2)
   function piece(texture: Texture, width: number, height: number, parent = sheep) {
     const sprite = new Sprite(texture)
     sprite.anchor.set(0.5)
@@ -61,16 +55,16 @@ export async function createSheepMotion() {
   let blinkUntil = 0
   const current: number[] = [...posture.idle]
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  function draw(dt: number) {
+  function draw(dt: number, minimal = reduced.matches) {
     elapsed += dt
-    const blend = 1 - Math.exp(-dt * (reduced.matches ? 22 : 6))
+    const blend = 1 - Math.exp(-dt * (minimal ? 22 : 6))
     const target = posture[pose]
     current.forEach((v, i) => { current[i] = v + (target[i] - v) * blend })
     const [bodyDrop, headDrop, tilt, fold] = current
     stride += ((pose === 'walk' ? 1 : 0) - stride) * blend
-    phase += dt * (reduced.matches ? 3 : 5.6)
-    const swing = Math.sin(phase) * stride * (reduced.matches ? 0.35 : 1)
-    const breath = Math.sin(elapsed * 2) * (reduced.matches ? 0 : 1)
+    phase += dt * (minimal ? 3 : 5.6)
+    const swing = Math.sin(phase) * stride * (minimal ? 0.35 : 1)
+    const breath = Math.sin(elapsed * 2) * (minimal ? 0 : 1)
     body.position.set(9, -78 + bodyDrop - breath)
     body.height = 128 + 3 * breath - 7 * fold
     body.rotation = tilt
@@ -88,15 +82,29 @@ export async function createSheepMotion() {
     })
   }
   draw(0)
-  app.ticker.add(ticker => draw(Math.min(ticker.deltaMS, 50) / 1000))
+  return {
+    sheep, draw,
+    setPose(value: Pose) { pose = value },
+    blink() { blinkUntil = elapsed + 0.24 },
+    setVisible(visible: boolean) { sheep.visible = visible },
+  }
+}
+
+export async function createSheepMotion() {
+  const rig = await createSheepRig()
+  const app = new Application()
+  await app.init({ width: 480, height: 300, backgroundAlpha: 0, antialias: true,
+    resolution: Math.min(devicePixelRatio, 2), preference: 'webgl', autoStart: false })
+  app.stage.addChild(rig.sheep)
+  rig.sheep.position.set(240, 242)
+  rig.sheep.scale.set(1.2)
+  app.ticker.add(ticker => rig.draw(Math.min(ticker.deltaMS, 50) / 1000))
   const visibility = () => { if (document.hidden) app.stop(); else app.start() }
   document.addEventListener('visibilitychange', visibility)
   visibility()
   return {
     canvas: app.canvas,
-    setPose(value: Pose) { pose = value },
-    blink() { blinkUntil = elapsed + 0.24 },
-    setVisible(visible: boolean) { sheep.visible = visible },
+    ...rig,
     destroy() {
       document.removeEventListener('visibilitychange', visibility)
       app.destroy(true, { children: true })
