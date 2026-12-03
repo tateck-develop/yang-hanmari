@@ -32,9 +32,11 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
   canvas.setAttribute('aria-label','밤 들판. 드래그하거나 방향키로 둘러보세요.')
   const camera = new FieldCamera()
   const sky = new Container(), hills = new Container(), ground = new Container()
+  const scenery = new Container()
   const actors = new Container(), foreground = new Container(), overlay = new Container()
+  scenery.sortableChildren = true
   actors.sortableChildren = true
-  ground.addChild(actors, foreground)
+  ground.addChild(scenery, actors, foreground)
   app.stage.addChild(sky, hills, ground, overlay)
   function sprite(parent: Container, name: string, x: number, y: number, width: number, ax = 0.5, ay = 1) {
     const item = new Sprite(textures.get(name))
@@ -54,9 +56,8 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
     cropped.push(texture)
   }
   sprite(hills,'hills',0,470,WORLD.width,0,0)
-  const grass = sprite(ground,'grass',0,610,WORLD.width,0,0)
+  const grass = sprite(scenery,'grass',0,610,WORLD.width,0,0)
   grass.tint = 0xc0d9d9
-  ground.setChildIndex(grass,0)
   const glow = lightTexture()
   function light(parent: Container, x: number, y: number, size: number) {
     const s = new Sprite(glow)
@@ -75,10 +76,10 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
     .circle(0,0,3).fill(0xffeac1)
   sky.addChild(meteor)
   for (const [name, prop] of Object.entries(landmarks)) {
-    const s = sprite(actors,name,prop.x,prop.y,prop.width)
+    const s = sprite(scenery,name,prop.x,prop.y,prop.width)
     s.zIndex = prop.y
   }
-  const lamp = light(actors,landmarks.lantern.x + 11,landmarks.lantern.y - 49,70)
+  const lamp = light(scenery,landmarks.lantern.x + 11,landmarks.lantern.y - 49,70)
   lamp.zIndex = landmarks.lantern.y + 1
   const water = new Graphics()
   for (const [x,y,w] of [[-45,-4,22],[12,5,33],[37,-11,15]]) {
@@ -86,11 +87,25 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
   }
   water.position.set(landmarks.pond.x,landmarks.pond.y - 36)
   water.zIndex = landmarks.pond.y + 1
-  actors.addChild(water)
-  const plants = [[534,937,75],[937,998,148],[1055,802,48],[368,834,62],[1227,963,130],[681,838,33]]
-    .map(([x,y,w]) => sprite(foreground,'flowers',x,y,w))
+  scenery.addChild(water)
+  const plants = [
+    { x: 534, y: 937, width: 75, foreground: false },
+    { x: 937, y: 998, width: 148, foreground: true },
+    { x: 1055, y: 802, width: 48, foreground: false },
+    { x: 368, y: 834, width: 62, foreground: false },
+    { x: 1227, y: 963, width: 130, foreground: true },
+    { x: 681, y: 838, width: 33, foreground: false },
+  ].map(plant => {
+    const item = sprite(plant.foreground ? foreground : scenery, 'flowers', plant.x, plant.y, plant.width)
+    item.zIndex = plant.y
+    return item
+  })
   const flies = [[661,754],[835,819],[902,910],[1042,785],[453,851],[753,928]]
-    .map(([x,y]) => ({x,y,node:light(foreground,x,y,12)}))
+    .map(([x,y]) => {
+      const node = light(scenery,x,y,12)
+      node.zIndex = WORLD.height
+      return {x,y,node}
+    })
   const sheep = rigs.map((rig,i) => {
     const x = i ? 825 : 752, y = i ? 777 : 833
     rig.sheep.position.set(x,y)
@@ -101,7 +116,7 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
     rig.setPose(i ? 'idle' : 'walk')
     return {rig,scale,direction:-1}
   })
-  const culled = [...actors.children,...plants,...flies.map(f=>f.node)]
+  const culled = [...scenery.children.filter(item => item !== grass), ...actors.children, ...foreground.children]
   const flock = populationMode ? createFlock(actors,camera,makeRig) : undefined
   function point(e:PointerEvent) {
     if(e.buttons || e.pointerType==='touch') {flock?.interest(); return}
