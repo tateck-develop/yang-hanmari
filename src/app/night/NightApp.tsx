@@ -98,6 +98,7 @@ export function NightApp(){
   const records=[...c.records.values()].sort((a,b)=>b.start-a.start)
   return <>
     {n?<NightScene key={n.id} controller={c}/>:<main className="night-day"><h1>지난밤의 기록</h1>
+      {lab && <button data-clock="" onClick={()=>jump(c.nextReviewNight())}>다음 밤으로 이동</button>}
       {!records.length && <p>보관된 밤이 아직 없어요.</p>}
       {records.map(r=><article key={r.id}><h2>{r.id}</h2><p>{r.ending==='quiet'?'고요해진 밤':'아침이 찾아온 밤'}</p>
         {r.ending && <p>{endingText[r.ending]}</p>}
@@ -111,8 +112,6 @@ export function NightApp(){
         <button disabled={n.phase!=='active'} onClick={()=>jump(c.now()+n.settings.interval*60000)}>한 간격 진행</button>
         <button disabled={n.phase!=='active'||!n.settings.idle} onClick={reviewQuiet}>무응답 → 고요한 밤</button>
         <button onClick={()=>jump(n.end)}>아침 경계로 이동</button></>}
-      {!n && <button onClick={()=>{const t=new Date(c.now());const [h,m]=c.settings.start.split(':').map(Number)
-        t.setHours(h,m,1,0);if(+t<=c.now())t.setDate(t.getDate()+1);jump(+t)}}>다음 밤으로 이동</button>}
       {n && <details><summary>다음 밤 설정</summary><SettingsForm initial={c.settings} submit={saveSettings}/></details>}
       <p>보관된 밤 {records.length}개</p>
     </details>}

@@ -17,6 +17,18 @@ function memory(){
         if(s.friend)friends.set(s.id,structuredClone(s.friend))
     }}
 }
+test('review navigation skips archived dates after a tab clock resets and preserves pending sessions',async()=>{
+  const store=memory();let t=at(4,22)
+  let c=new NightController(store,defaults,()=>t);await c.open();await c.flush()
+  t=at(2,22);c=new NightController(store,defaults,()=>t);await c.open()
+  assert.equal(c.nextReviewNight(),at(4,22))
+  t=c.nextReviewNight();c.tick();assert.equal(c.record.id,'2026-12-04')
+  t=c.record.end;c.tick();t+=8000;c.tick();await c.flush()
+  t=at(2,12);c=new NightController(store,{...defaults,start:'23:30'},()=>t);await c.open()
+  assert.equal(c.nextReviewNight(),at(5,23,30))
+  t=c.nextReviewNight();c.tick();assert.equal(c.record.id,'2026-12-05')
+  assert.equal(c.records.size,1)
+})
 test('local windows include start, exclude end, keep start date across midnight',()=>{
   assert(!validSettings({...defaults,start:defaults.end}))
   assert(!validSettings({...defaults,end:'24:00'}))

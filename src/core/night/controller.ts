@@ -84,6 +84,20 @@ export class NightController {
     void pending.finally(()=>this.writes.delete(pending))
   }
   async flush(){await Promise.all(this.writes)}
+  nextReviewNight(){
+    const now=this.now()
+    if(this.future)return Math.max(this.future.start,this.future.lastActivity,this.future.endingAt)
+    const [hour,minute]=this.settings.start.split(':').map(Number)
+    let latest=-Infinity
+    for(const night of this.records.values())latest=Math.max(latest,night.start)
+    const next=new Date(Math.max(now,latest))
+    next.setHours(hour,minute,0,0)
+    if(+next<=now || next.toDateString()===new Date(latest).toDateString()){
+      next.setDate(next.getDate()+1)
+      next.setHours(hour,minute,0,0)
+    }
+    return +next
+  }
   retry(){if(this.record)this.save();else if(this.failed)this.persist(this.failed)}
   tick(){
     const t=this.now(), n=this.record
