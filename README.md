@@ -18,6 +18,8 @@ npm run dev
 
 터미널에 표시된 로컬 주소를 열면 렌더링 점검 화면에 남색 바탕과 세 가지 색상 견본이 표시된다. 종료할 때는 Ctrl+C를 누른다.
 
+캐릭터 모션 검증은 같은 주소에 `/?motion`을 붙여 연다. 자세 버튼을 바꾸면 현재 자세에서 다음 자세로 전환된다. 양을 길게 누르거나 ‘무작위 재생’을 선택하면 세기 효과가 나타난 뒤 양이 다시 표시된다. [외형 비교](docs/validation/motion/comparison.jpg)와 [모션 영상](docs/validation/motion/motion.mp4)에서 검증 당시 모습을 확인할 수 있다.
+
 - `npm run typecheck`는 앱과 Vite 설정의 TypeScript 타입을 검사한다.
 - `npm run build`는 타입 검사 후 정적 파일을 `dist/`에 생성한다. `npm run preview`로 빌드 결과를 열 수 있다.
 - `src/main.tsx`는 React 진입점, `src/app/`은 점검 화면, `src/scene/`은 PixiJS 초기화와 자원 해제, `src/styles/`는 CSS 변수와 공통 스타일을 담당한다.
