@@ -1,0 +1,22 @@
+# Node, Vite, TypeScript
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
+*.tsbuildinfo
+
+# 로컬 환경 변수
+.env
+.env.*
+
+# 테스트 결과 및 로그
+coverage/
+playwright-report/
+test-results/
+*.log
+
+# 운영체제별 임시 파일
+.DS_Store
+Thumbs.db
+Desktop.ini
