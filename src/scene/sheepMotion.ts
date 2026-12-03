@@ -1,5 +1,5 @@
 import { Application, Assets, Container, Sprite, type Texture } from 'pixi.js'
-import type { appearance, Behavior } from '../core/sheep/population'
+import type { appearance, Behavior, Personality } from '../core/sheep/population'
 import bodyUrl from '../assets/motion/body.webp'
 import faceUrl from '../assets/motion/face.webp'
 import blinkUrl from '../assets/motion/blink.webp'
@@ -9,6 +9,13 @@ import tailUrl from '../assets/motion/tail.webp'
 
 export const poses = { idle: '호흡', walk: '걷기', sit: '앉기', rest: '눕기', sleep: '잠들기' } as const
 export type Pose = keyof typeof poses
+
+// Cumulative percentages for a blink, an ear flick, or a nod.
+const reactionThresholds:Record<Personality,[number,number]>={
+  느긋함:[45,70], 호기심:[20,65], 소심함:[55,90],
+  사교적:[25,65], 졸림:[65,80], 활발함:[15,65],
+}
+const reactionMs={blink:240,ear:460,nod:620}
 
 // Ground-relative key poses. Legs retract into the fleece as the weight settles.
 const posture = {
@@ -71,6 +78,7 @@ function assembleRig(textures: Texture[], look?: ReturnType<typeof appearance>) 
   let phase = elapsed
   let stride = 0
   let blinkUntil = 0
+  let reaction:{kind:keyof typeof reactionMs; start:number}|undefined
   const current: number[] = [...posture.idle]
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   function draw(dt: number, minimal = reduced.matches) {
@@ -94,6 +102,16 @@ function assembleRig(textures: Texture[], look?: ReturnType<typeof appearance>) 
     nearEar.rotation = 0.08 * stride * Math.sin(phase - 0.5) + 0.05 * breath
     tail.position.set(86, -83 + bodyDrop + tilt * 70)
     tail.rotation = 0.1 * stride * Math.sin(phase - 0.8) + 0.04 * breath
+    if(reaction){
+      const t=(performance.now()-reaction.start)/reactionMs[reaction.kind]
+      if(t>=1)reaction=undefined
+      else if(reaction.kind==='blink' || minimal){face.texture=closed}
+      else {
+        const lift=Math.sin(Math.PI*t)
+        if(reaction.kind==='ear' || pose==='sleep')nearEar.rotation-=lift*(pose==='sleep'?.16:.45)
+        else {head.y+=6*lift;head.rotation-=.13*lift;nearEar.rotation+=.18*lift}
+      }
+    }
     legs.forEach((leg, i) => {
       const side = i === 0 || i === 3 ? 1 : -1
       leg.position.set([-51, 38, -37, 54][i], -37 - (i < 2 ? 5 : 0) + 23 * fold)
@@ -106,6 +124,12 @@ function assembleRig(textures: Texture[], look?: ReturnType<typeof appearance>) 
     sheep, draw,
     setPose(value: Behavior) { pose = value },
     blink() { blinkUntil = elapsed + 0.24 },
+    react(personality:Personality,behavior:Behavior){
+      const [blink,ear]=reactionThresholds[personality], roll=Math.random()*100
+      const kind=reduced.matches?'blink':behavior==='sleep'?'ear':roll<blink?'blink':roll<ear?'ear':'nod'
+      reaction={kind,start:performance.now()}
+      draw(0)
+    },
     setVisible(visible: boolean) { sheep.visible = visible },
   }
 }

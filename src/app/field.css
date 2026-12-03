@@ -1,6 +1,6 @@
 .field-lab { position: fixed; inset: 0; padding: 0; margin: 0; max-width: none; background: #333f65; }
 .field-viewport { position: absolute; inset: 0; overflow: hidden; }
-.field-viewport canvas { display: block; touch-action: none; cursor: grab; }
+.field-viewport canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: grab; }
 .field-viewport canvas:active { cursor: grabbing; }
 .field-viewport canvas:focus-visible { outline: 3px solid #ffe2a4; outline-offset: -4px; }
 .field-tools, .field-lab > p { position: absolute; color: #fff3e3; background: #293358e8; border-radius: 14px; }

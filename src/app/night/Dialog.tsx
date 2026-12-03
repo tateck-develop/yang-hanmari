@@ -8,7 +8,12 @@ export function Dialog({title,close,children}:{title:string;close?:()=>void;chil
     const focusFirst=()=>dialog.querySelector<HTMLElement>('input,button')?.focus({preventScroll:true})
     focusFirst()
     const frame=requestAnimationFrame(focusFirst)
-    return ()=>{cancelAnimationFrame(frame);dialog.close();if(previous instanceof HTMLElement && previous.isConnected)previous.focus({preventScroll:true})}
+    return ()=>{
+      cancelAnimationFrame(frame);dialog.close()
+      const target=previous instanceof HTMLElement && previous.isConnected && previous!==document.body
+        ? previous : document.querySelector<HTMLElement>('.night-list')
+      target?.focus({preventScroll:true})
+    }
   },[])
   return <dialog className="night-dialog" ref={ref} aria-label={title} onCancel={e=>{e.preventDefault();close?.()}}>
     <h2>{title}</h2>{children}

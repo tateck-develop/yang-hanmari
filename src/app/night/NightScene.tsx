@@ -20,7 +20,7 @@ export function NightScene({controller:c}:{controller:NightController}){
   function nameSheep(target:string){
     const sheep=world.animals.get(target)
     if(!active()||!sheep)return
-    field.current?.cancel();field.current?.flock?.blink(target)
+    field.current?.cancel()
     modal.current=true;select(target);setName(sheep.friend?.name??'');setDialog('name')
   }
   function count(target:string){
@@ -35,7 +35,7 @@ export function NightScene({controller:c}:{controller:NightController}){
     const transition=()=>{field.current?.cancel();close()}
     c.onTransition=transition
     createField(target,()=>matchMedia('(prefers-reduced-motion: reduce)').matches,true,{
-      now:c.now,record:n,world,enabled:()=>active()&&!modal.current,tap:nameSheep,hold:count,
+      now:c.now,record:n,world,enabled:()=>active()&&!modal.current,name:nameSheep,hold:count,
     }).then(scene=>{
       if(!mounted){scene.destroy();return}
       field.current=scene;c.capture=scene.snapshot;target.append(scene.canvas);setReady(true)
@@ -57,6 +57,11 @@ export function NightScene({controller:c}:{controller:NightController}){
       {world.animals.size===0 && <p>지금 들판에 있는 양이 없어요.</p>}
       {[...world.animals.values()].map((s,i)=><div className="sheep-row" key={s.id}>
         <span>{s.friend?.name || '양'} · {i+1}</span>
+        <button onClick={()=>{
+          const scene=field.current
+          close();scene?.flock?.focus(s.id);scene?.repaint();scene?.flock?.react(s.id)
+          say('선택한 양과 교감했어요.')
+        }}>교감</button>
         <button onClick={()=>nameSheep(s.id)}>이름</button><button onClick={()=>count(s.id)}>세기</button></div>)}
     </Dialog>}
     {active() && dialog==='name' && <Dialog title="양의 이름" close={close}>

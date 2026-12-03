@@ -6,6 +6,6 @@ export interface NightField {
   world:Population
   now():number
   enabled():boolean
-  tap(id:string):void
+  name(id:string):void
   hold(id:string):void
 }

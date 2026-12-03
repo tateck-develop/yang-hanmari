@@ -229,7 +229,8 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
   const detach = fieldInput(canvas,camera,repaint,night && {
     enabled:night.enabled,
     pick(x,y){return opaqueAt(foreground,{x,y})?undefined:flock?.pick(x,y)},
-    tap(id){if(night.world.animals.has(id)){flock?.blink(id);night.tap(id)}},
+    tap(id){flock?.react(id)},
+    name(id){if(night.world.animals.has(id))night.name(id)},
     hold:night.hold,
   })
   function resize() {

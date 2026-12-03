@@ -4,6 +4,7 @@ export interface Gestures {
   enabled(): boolean
   pick(x:number,y:number): string | undefined
   tap(id:string): void
+  name(id:string): void
   hold(id:string): void
 }
 export function fieldInput(canvas: HTMLCanvasElement, camera: FieldCamera, repaint: () => void, actions?:Gestures) {
@@ -12,7 +13,9 @@ export function fieldInput(canvas: HTMLCanvasElement, camera: FieldCamera, repai
   const pointers = new Set<number>()
   let last: { x: number; y: number } | undefined
   let target:string | undefined, timer=0, consumed=false, dragging=false
+  let previousTap:{id:string;time:number}|undefined
   function cancel() {
+    previousTap=undefined
     clearTimeout(timer)
     target=undefined; last=undefined; consumed=true
   }
@@ -28,7 +31,7 @@ export function fieldInput(canvas: HTMLCanvasElement, camera: FieldCamera, repai
     target=actions?.pick(e.clientX-rect.left,e.clientY-rect.top)
     if(target) timer=window.setTimeout(()=>{
       if(!canvas.hasPointerCapture(e.pointerId)){cancel();return}
-      if(target && actions?.enabled()){consumed=true;actions.hold(target)}
+      if(target && actions?.enabled()){previousTap=undefined;consumed=true;actions.hold(target)}
     },800)
   }, options)
   canvas.addEventListener('pointermove', e => {
@@ -36,16 +39,23 @@ export function fieldInput(canvas: HTMLCanvasElement, camera: FieldCamera, repai
     if(!canvas.hasPointerCapture(e.pointerId)){cancel();return}
     if(actions && (!actions.enabled() || consumed)) {cancel();return}
     if(actions && !dragging && Math.hypot(last.x-e.clientX,last.y-e.clientY)<=12) return
-    dragging=true;clearTimeout(timer);target=undefined
+    previousTap=undefined;dragging=true;clearTimeout(timer);target=undefined
     camera.pan(last.x - e.clientX, last.y - e.clientY)
     last = { x: e.clientX, y: e.clientY }
     repaint()
   }, options)
   const release = (e: PointerEvent) => {
     if (!pointers.delete(e.pointerId)) return
-    if(e.type==='pointerup' && target && !consumed && !dragging && last &&
-      Math.hypot(last.x-e.clientX,last.y-e.clientY)<=12 && actions?.enabled())actions.tap(target)
+    const id=target, previous=previousTap
+    const tapped=e.type==='pointerup' && canvas.hasPointerCapture(e.pointerId) && !consumed && !dragging && last &&
+      Math.hypot(last.x-e.clientX,last.y-e.clientY)<=12
     cancel()
+    if(!tapped || !id || !actions?.enabled())return
+    if(previous?.id===id && e.timeStamp-previous.time<=300)actions.name(id)
+    else {
+      previousTap={id,time:e.timeStamp}
+      actions.tap(id)
+    }
   }
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
     canvas.addEventListener(event, release, options)
