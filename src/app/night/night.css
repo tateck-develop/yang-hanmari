@@ -24,3 +24,14 @@
 .night-dialog form input {width:100%}
 .night-message,.night-error {position:fixed;z-index:3;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:14px 22px;border-radius:18px;background:#293358e8;color:#fff1da;line-height:1.65}
 .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.memo-entry {position:fixed;top:max(12px,env(safe-area-inset-top));right:calc(100px + env(safe-area-inset-right));z-index:2;width:44px;height:44px;border:0;border-radius:12px;background:#293358e8;color:#fff5e5;font-size:26px;cursor:pointer}
+.night-dialog textarea {display:block;width:100%;min-height:min(145px,28dvh);max-height:36dvh;resize:vertical;border:1px solid #d8c6b8;border-radius:12px;padding:12px;font:inherit;font-size:16px;color:inherit;background:#fffbf4}
+.memo-actions {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.memo-actions button {flex:1}
+.memo-actions button[type="button"] {background:#f5e7d6;color:#514568}
+.night-dialog .memo-secondary,.memo-list button {color:#514568;background:#f5e7d6}
+.memo-text,.memo-list span {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.memo-list {padding:0;list-style:none}
+.memo-list button {width:100%;text-align:left;margin-bottom:4px}
+.memo-list span {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.night-dialog time,.night-day time {font-size:.86rem}

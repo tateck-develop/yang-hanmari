@@ -6,6 +6,7 @@ import { fieldInput } from './input'
 import type { NightField } from './nightField'
 import { opaqueAt } from './pick'
 import { countEffects } from './countEffects'
+import {memoStars} from './memoStars'
 
 const urls = import.meta.glob<string>('../../assets/field/*.webp', { eager: true, query: '?url', import: 'default' })
 
@@ -91,6 +92,7 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
   const meteor = new Graphics().moveTo(32,-17).lineTo(0,0).stroke({ width: 2, color: 0xffe7b9 })
     .circle(0,0,3).fill(0xffeac1)
   sky.addChild(meteor)
+  const stars=night && memoStars(sky,night.record.stars)
   let lantern:Sprite|undefined
   let dawnWater:Sprite|undefined
   for (const [name, prop] of Object.entries(landmarks)) {
@@ -185,6 +187,7 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
     else if(night)canvas.style.filter=''
     moon.alpha=ending==='dawn'?1-progress:1
     moonGlow.alpha*=moon.alpha
+    if(night)stars?.update(night.record.stars,dt,still,moon.alpha)
     if(sunrise)sunrise.alpha=ending==='dawn'?progress:0
     if(dawnWater)dawnWater.alpha=ending==='dawn'?progress:0
     water.alpha = 0.23 + 0.09 * wave(8)
@@ -228,8 +231,15 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
   function repaint() { paint(0); app.render() }
   const detach = fieldInput(canvas,camera,repaint,night && {
     enabled:night.enabled,
-    pick(x,y){return opaqueAt(foreground,{x,y})?undefined:flock?.pick(x,y)},
-    tap(id){flock?.react(id)},
+    pick(x,y){
+      if(opaqueAt(foreground,{x,y}))return
+      const sheep=flock?.pick(x,y)
+      if(sheep)return sheep
+      const memo=stars?.pick(x,y)
+      if(memo)return 'memo:'+memo
+    },
+    tapOnly:id=>id.startsWith('memo:'),
+    tap(id){if(id.startsWith('memo:'))night.openMemo(id.slice(5));else flock?.react(id)},
     name(id){if(night.world.animals.has(id))night.name(id)},
     hold:night.hold,
   })
@@ -254,6 +264,10 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
   visibility()
   return {
     canvas, repaint, flock,
+    skyBounds(){
+      const a=sky.toLocal({x:32,y:84}),b=sky.toLocal({x:camera.width-32,y:camera.height-50})
+      return {left:a.x,right:b.x,top:a.y,bottom:b.y}
+    },
     cancel:detach.cancel,
     snapshot(){return {camera:{x:camera.x,y:camera.y},sceneryTime:time}},
     counted(id:string,x:number,y:number,n:number){

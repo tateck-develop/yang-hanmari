@@ -9,7 +9,7 @@ globalThis.matchMedia=()=>({matches:false})
 const at=(day,h,m=0)=>+new Date(2026,11,day,h,m)
 function memory(){
   let active;const nights=new Map(),friends=new Map()
-  return { active:async()=>structuredClone(active), nights:async()=>[...nights.values()],friends:async()=>[...friends.values()],
+  return { active:async()=>structuredClone(active), nights:async()=>[...nights.values()],friends:async()=>[...friends.values()],memos:async()=>[],
     async save(record){
       active=structuredClone(record)
       if(record.ending)nights.set(record.id,structuredClone(record))

@@ -3,6 +3,7 @@ import {NightController} from '../../core/night/controller'
 import {defaults,endingText,grace,validSettings,type Settings} from '../../core/night/session'
 import {openNightStore} from '../../storage/nightStore'
 import {NightScene} from './NightScene'
+import {MemoTime} from './MemoDialog'
 import {SettingsForm} from './SettingsForm'
 import './night.css'
 
@@ -103,6 +104,11 @@ export function NightApp(){
       {records.map(r=><article key={r.id}><h2>{r.id}</h2><p>{r.ending==='quiet'?'고요해진 밤':'아침이 찾아온 밤'}</p>
         {r.ending && <p>{endingText[r.ending]}</p>}
         <p>찾아온 양 {r.population.seen.length} · 함께 있는 양 {r.population.animals.length} · 세어 본 양 {r.population.counted.length}</p>
+        <details><summary>메모 {r.memoIds.length}개 · 별 {r.stars.length}개</summary>{r.memoIds.map(id=>{
+          const m=c.memos.get(id),star=r.stars.find(s=>s.memoId===id)
+          return m && <section key={id}><MemoTime at={m.createdAt}/><p className="memo-text">{m.text}</p>
+            {star && <small>별 위치 ({Math.round(star.x)}, {Math.round(star.y)})</small>}</section>
+        })}</details>
         {[...r.population.animals,...r.population.counted.map(v=>v.sheep)].filter(s=>s.friend).map(s=><span key={s.id}>{s.friend!.name} </span>)}
       </article>)}<button onClick={()=>setEdit(!edit)}>수면 시간 설정</button>
       {edit && <SettingsForm initial={c.settings} submit={saveSettings}/>}</main>}

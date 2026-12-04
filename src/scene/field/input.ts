@@ -5,6 +5,7 @@ export interface Gestures {
   pick(x:number,y:number): string | undefined
   tap(id:string): void
   name(id:string): void
+  tapOnly?(id:string):boolean
   hold(id:string): void
 }
 export function fieldInput(canvas: HTMLCanvasElement, camera: FieldCamera, repaint: () => void, actions?:Gestures) {
@@ -31,7 +32,10 @@ export function fieldInput(canvas: HTMLCanvasElement, camera: FieldCamera, repai
     target=actions?.pick(e.clientX-rect.left,e.clientY-rect.top)
     if(target) timer=window.setTimeout(()=>{
       if(!canvas.hasPointerCapture(e.pointerId)){cancel();return}
-      if(target && actions?.enabled()){previousTap=undefined;consumed=true;actions.hold(target)}
+      if(target && actions?.enabled()){
+        previousTap=undefined;consumed=true
+        if(!actions.tapOnly?.(target))actions.hold(target)
+      }
     },800)
   }, options)
   canvas.addEventListener('pointermove', e => {
@@ -51,7 +55,8 @@ export function fieldInput(canvas: HTMLCanvasElement, camera: FieldCamera, repai
       Math.hypot(last.x-e.clientX,last.y-e.clientY)<=12
     cancel()
     if(!tapped || !id || !actions?.enabled())return
-    if(previous?.id===id && e.timeStamp-previous.time<=300)actions.name(id)
+    if(actions.tapOnly?.(id))actions.tap(id)
+    else if(previous?.id===id && e.timeStamp-previous.time<=300)actions.name(id)
     else {
       previousTap={id,time:e.timeStamp}
       actions.tap(id)

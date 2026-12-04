@@ -4,19 +4,33 @@ import type {NightController} from '../../core/night/controller'
 import {endingText} from '../../core/night/session'
 import {countWords} from '../../core/sheep/effects'
 import {Dialog} from './Dialog'
+import {MemoDialog} from './MemoDialog'
 import '../field.css'
 
 export function NightScene({controller:c}:{controller:NightController}){
   const host=useRef<HTMLDivElement>(null)
   const field=useRef<Awaited<ReturnType<typeof createField>>|null>(null)
-  const [dialog,setDialog]=useState<'list'|'name'|null>(null)
+  const [dialog,setDialog]=useState<'list'|'name'|'memo'|null>(null)
+  const [memoId,setMemoId]=useState('new')
+  const memoOpener=useRef<HTMLElement|null>(null)
   const modal=useRef(false)
   const [id,select]=useState(''),[name,setName]=useState(''),[message,say]=useState('')
   const [failure,setFailure]=useState(false)
   const [ready,setReady]=useState(false)
   const n=c.record!, world=c.world!
   const active=()=>c.record===n && n.phase==='active'
-  function close(){modal.current=false;setDialog(null);field.current?.cancel()}
+  function close(){
+    modal.current=false;setDialog(null);field.current?.cancel()
+    const opener=memoOpener.current
+    memoOpener.current=null
+    if(opener)requestAnimationFrame(()=>{if(active()&&!modal.current&&opener.isConnected)opener.focus({preventScroll:true})})
+  }
+  function openMemo(key:string){
+    if(!active() || (key!=='new' && !n.memoIds.includes(key)))return
+    memoOpener.current=document.activeElement instanceof HTMLElement?document.activeElement:null
+    field.current?.cancel();modal.current=true;setMemoId(key);setDialog('memo')
+    if(key!=='new')c.onMemoEvent?.('opened',key)
+  }
   function nameSheep(target:string){
     const sheep=world.animals.get(target)
     if(!active()||!sheep)return
@@ -35,7 +49,7 @@ export function NightScene({controller:c}:{controller:NightController}){
     const transition=()=>{field.current?.cancel();close()}
     c.onTransition=transition
     createField(target,()=>matchMedia('(prefers-reduced-motion: reduce)').matches,true,{
-      now:c.now,record:n,world,enabled:()=>active()&&!modal.current,name:nameSheep,hold:count,
+      now:c.now,record:n,world,enabled:()=>active()&&!modal.current,name:nameSheep,hold:count,openMemo,
     }).then(scene=>{
       if(!mounted){scene.destroy();return}
       field.current=scene;c.capture=scene.snapshot;target.append(scene.canvas);setReady(true)
@@ -48,6 +62,8 @@ export function NightScene({controller:c}:{controller:NightController}){
   return <div className="field-lab" onPointerDown={()=>{if(suspended)c.resume()}}
     onKeyDown={()=>{if(suspended)c.resume()}} tabIndex={suspended?0:undefined}>
     <div className="field-viewport" ref={host}/>
+    {active() && <button className="memo-entry" aria-label="메모 작성" title="메모 작성" onClick={()=>openMemo('new')}>✎</button>}
+    {active() && dialog==='memo' && <MemoDialog c={c} initial={memoId} close={close} bounds={()=>field.current?.skyBounds()}/>}
     {failure && <p role="alert">들판을 열 수 없어요. 그래픽 가속을 확인하고 새로고침해 주세요.</p>}
     {n.phase==='active' && <button className="night-list" disabled={!ready} onClick={()=>{field.current?.cancel();modal.current=true;setDialog('list')}}>양 선택</button>}
     <span className="sr-only" aria-live="polite">{message}</span>

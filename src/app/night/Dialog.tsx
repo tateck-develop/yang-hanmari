@@ -5,7 +5,7 @@ export function Dialog({title,close,children}:{title:string;close?:()=>void;chil
   useEffect(()=>{
     const dialog=ref.current!,previous=document.activeElement
     dialog.showModal()
-    const focusFirst=()=>dialog.querySelector<HTMLElement>('input,button')?.focus({preventScroll:true})
+    const focusFirst=()=>dialog.querySelector<HTMLElement>('input,textarea,button')?.focus({preventScroll:true})
     focusFirst()
     const frame=requestAnimationFrame(focusFirst)
     return ()=>{

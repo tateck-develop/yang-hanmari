@@ -7,5 +7,6 @@ export interface NightField {
   now():number
   enabled():boolean
   name(id:string):void
+  openMemo(id:string):void
   hold(id:string):void
 }

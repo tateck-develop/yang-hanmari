@@ -1,4 +1,5 @@
 import { intervals, type Interval, type Point, type PopulationSnapshot } from '../sheep/population.ts'
+import type {Star} from './memo'
 
 export interface Settings { version:1; start:string; end:string; interval:Interval; idle:boolean; idleMinutes:number }
 export const defaults:Settings={version:1,start:'22:00',end:'07:00',interval:10,idle:true,idleMinutes:15}
@@ -26,7 +27,8 @@ export type Phase='active'|'check'|'ending'|'suspended'|'complete'
 export interface Night {
   id:string; start:number; end:number; settings:Settings; phase:Phase; lastActivity:number
   ending:'quiet'|'dawn'|null; endingAt:number; duration:number; population:PopulationSnapshot
-  camera:Point; sceneryTime:number; memoIds:string[]; stars:Array<Point & {memoId:string}>
+  camera:Point; sceneryTime:number; memoIds:string[]; stars:Star[]
+  drafts?:Record<string,string>
 }
 export const endingText={
   quiet:'양들도 하나둘 잠이 들었어요. 좋은 꿈을 꾸고 있기를. 오늘 밤의 이야기는 조용히 간직해 둘게요.',
