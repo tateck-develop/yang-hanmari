@@ -1,5 +1,5 @@
 import { Population, type Friend } from '../sheep/population.ts'
-import { advanceNight, sleepWindow, wake, type Night, type Settings } from './session.ts'
+import { advanceNight, reducedMotion, sleepWindow, wake, type Night, type Settings } from './session.ts'
 import type { openNightStore } from '../../storage/nightStore'
 import {placeStar,type Memo,type SkyBounds} from './memo.ts'
 
@@ -15,6 +15,7 @@ export class NightController {
   onMemoEvent?:(event:'registered'|'opened',id:string)=>void
   error=''
   notice=''
+  freshNight=''
   onChange=()=>{}
   capture?:()=>Pick<Night,'camera'|'sceneryTime'>
   onTransition?:()=>void
@@ -52,7 +53,7 @@ export class NightController {
       }else if(current && active.phase!=='complete'){
         this.attach(active)
         if(active.phase==='suspended')this.resume()
-        else this.tick()
+        else {this.notice='다시 밤의 들판에 돌아왔어요.';this.noticeUntil=t+4000;this.tick()}
         return
       }else if(active.phase==='complete' && active.ending){
         this.records.set(active.id,active)
@@ -172,6 +173,7 @@ export class NightController {
       if(!window || this.records.get(window.id)?.phase==='complete' || this.hidden)return
       const w=new Population(window.start,(window.end-window.start)/60000,this.settings.interval,this.now,
         Math.random,undefined,[...this.friends.values()])
+      this.freshNight=window.id
       this.attach({...window,settings:{...this.settings},phase:'active',lastActivity:t,ending:null,endingAt:0,duration:8000,
         population:w.snapshot(),camera:{x:780,y:555},sceneryTime:0,memoIds:[],stars:[]})
       // Include first-visit metadata, including a possible returning friend.
@@ -187,7 +189,7 @@ export class NightController {
       // Capture night lighting and camera before switching to either ending.
       if(this.capture)Object.assign(n,this.capture())
     }
-    advanceNight(n,t,matchMedia('(prefers-reduced-motion: reduce)').matches)
+    advanceNight(n,t,reducedMotion(this.settings))
     if(n.phase!==phase){
       this.world!.visibility(this.hidden || n.phase!=='active')
       this.onTransition?.()
@@ -196,7 +198,11 @@ export class NightController {
       if(n.phase==='complete'){this.record=undefined;this.world=undefined;this.capture=undefined}
       this.onChange();return
     }
-    if(!this.hidden && n.phase==='active' && this.world!.poll()){this.save();this.onChange()}
+    const visitor=!this.hidden && n.phase==='active' && this.world!.poll()
+    if(visitor){
+      if(visitor.friend){this.notice=visitor.friend.name+' · 다시 찾아왔어요.';this.noticeUntil=t+4000}
+      this.save();this.onChange()
+    }
     else if(!this.hidden && n.phase==='active' && (t-this.checkpoint>=5000 || t<this.checkpoint))this.save()
   }
   activity(){

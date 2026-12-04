@@ -197,7 +197,7 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
       node.position.set(x + 9 * wave(11,i), y + 5 * wave(7,i))
       node.alpha = (0.48 + 0.4 * wave(5+i,i))*(1-progress)
     })
-    meteor.visible = !ending && !still && meteorTime < 2.7
+    meteor.visible = !ending && !still && (night?.meteors()??true) && meteorTime < 2.7
     if (meteor.visible) {
       meteor.position.set(854 - 52 * meteorTime, 320 + 29 * meteorTime)
       meteor.alpha = Math.sin(Math.PI * meteorTime / 2.7)
@@ -239,7 +239,7 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
       if(memo)return 'memo:'+memo
     },
     tapOnly:id=>id.startsWith('memo:'),
-    tap(id){if(id.startsWith('memo:'))night.openMemo(id.slice(5));else flock?.react(id)},
+    tap(id){if(id.startsWith('memo:'))night.openMemo(id.slice(5));else if(night.world.animals.has(id)){flock?.react(id,minimal());night.greet()}},
     name(id){if(night.world.animals.has(id))night.name(id)},
     hold:night.hold,
   })
@@ -271,7 +271,7 @@ export async function createField(host: HTMLElement, minimal: () => boolean, pop
     cancel:detach.cancel,
     snapshot(){return {camera:{x:camera.x,y:camera.y},sceneryTime:time}},
     counted(id:string,x:number,y:number,n:number){
-      detach.cancel();flock?.release(id);effects.play(x,y-30,n,minimal())
+      detach.cancel();flock?.release(id);return effects.play(x,y-30,n,minimal())
     },
     previewMeteor() { meteorTime = 0 },
     destroy() {

@@ -124,11 +124,11 @@ function assembleRig(textures: Texture[], look?: ReturnType<typeof appearance>) 
     sheep, draw,
     setPose(value: Behavior) { pose = value },
     blink() { blinkUntil = elapsed + 0.24 },
-    react(personality:Personality,behavior:Behavior){
+    react(personality:Personality,behavior:Behavior,minimal=reduced.matches){
       const [blink,ear]=reactionThresholds[personality], roll=Math.random()*100
-      const kind=reduced.matches?'blink':behavior==='sleep'?'ear':roll<blink?'blink':roll<ear?'ear':'nod'
+      const kind=minimal?'blink':behavior==='sleep'?'ear':roll<blink?'blink':roll<ear?'ear':'nod'
       reaction={kind,start:performance.now()}
-      draw(0)
+      draw(0,minimal)
     },
     setVisible(visible: boolean) { sheep.visible = visible },
   }

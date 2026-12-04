@@ -1,10 +1,25 @@
 import { intervals, type Interval, type Point, type PopulationSnapshot } from '../sheep/population.ts'
 import type {Star} from './memo'
 
-export interface Settings { version:1; start:string; end:string; interval:Interval; idle:boolean; idleMinutes:number }
-export const defaults:Settings={version:1,start:'22:00',end:'07:00',interval:10,idle:true,idleMinutes:15}
+export interface Settings { version:1; start:string; end:string; interval:Interval; idle:boolean; idleMinutes:number
+  bgm:boolean;bgmVolume:number;sfx:boolean;sfxVolume:number;minimal:boolean;meteors:boolean }
+export const defaults:Settings={version:1,start:'22:00',end:'07:00',interval:10,idle:true,idleMinutes:15,
+  bgm:true,bgmVolume:35,sfx:true,sfxVolume:20,minimal:false,meteors:true}
 export const idleChoices=[5,10,15,30,60]
 export const grace=5*60000
+export function readSettings(raw:unknown):Settings {
+  const next={...defaults}
+  if(!raw || typeof raw!=='object')return next
+  const data=raw as Record<string,unknown>,time=/^(?:[01]\d|2[0-3]):[0-5]\d$/
+  for(const k of ['start','end'] as const)if(typeof data[k]==='string' && time.test(data[k]))next[k]=data[k]
+  if(next.start===next.end){next.start=defaults.start;next.end=defaults.end}
+  for(const k of ['idle','bgm','sfx','minimal','meteors'] as const)if(typeof data[k]==='boolean')next[k]=data[k]
+  for(const k of ['bgmVolume','sfxVolume'] as const)if(typeof data[k]==='number' && Number.isFinite(data[k]))next[k]=Math.max(0,Math.min(100,Math.round(data[k])))
+  if(intervals.includes(data.interval as Interval))next.interval=data.interval as Interval
+  if(idleChoices.includes(Number(data.idleMinutes)))next.idleMinutes=Number(data.idleMinutes)
+  return next
+}
+export function reducedMotion(s:Settings){return s.minimal || matchMedia('(prefers-reduced-motion: reduce)').matches}
 export function validSettings(s:unknown):s is Settings {
   if(!s || typeof s!=='object')return false
   const v=s as Settings, time=/^(?:[01]\d|2[0-3]):[0-5]\d$/

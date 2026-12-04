@@ -7,7 +7,8 @@ export function countEffects(parent:Container) {
     const root=new Container()
     parent.addChild(root)
     root.position.set(x,y)
-    const specs=particleSpecs(effectKind(Math.random()),minimal)
+    const kind=effectKind(Math.random())
+    const specs=particleSpecs(kind,minimal)
     const dots=specs.map(p=>{
       const g=new Graphics()
       if(p.spark) g.poly([0,-6,1.6,-1.6,6,0,1.6,1.6,0,6,-1.6,1.6,-6,0,-1.6,-1.6]).fill(0xffe2a4)
@@ -37,6 +38,7 @@ export function countEffects(parent:Container) {
       if(elapsed<2.6)return true
       root.destroy({children:true});return false
     })
+    return kind
   }
   return {play,update(dt:number){for(const run of active)if(!run(dt))active.delete(run)}}
 }

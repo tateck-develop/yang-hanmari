@@ -1,6 +1,8 @@
 import {useEffect,useReducer,useRef,useState} from 'react'
 import {NightController} from '../../core/night/controller'
-import {defaults,endingText,grace,validSettings,type Settings} from '../../core/night/session'
+import {defaults,endingText,grace,readSettings,type Settings} from '../../core/night/session'
+import {nightAudio,soundLabels,type Sound} from '../../core/night/audio'
+import {Preferences} from './Preferences'
 import {openNightStore} from '../../storage/nightStore'
 import {NightScene} from './NightScene'
 import {MemoTime} from './MemoDialog'
@@ -27,11 +29,20 @@ export function NightApp(){
   const [edit,setEdit]=useState(false)
   const [,refresh]=useReducer((n:number)=>n+1,0)
   const delta=useRef(0), pending=useRef(0)
+  const audio=useRef<ReturnType<typeof nightAudio>|null>(null)
+  const [soundError,setSoundError]=useState('')
+  const [settingsError,setSettingsError]=useState('')
+  useEffect(()=>{
+    if(!controller)return
+    audio.current=nightAudio(controller,setSoundError)
+    return ()=>{audio.current?.dispose();audio.current=null}
+  },[controller])
+  useEffect(()=>{audio.current?.sync()})
   useEffect(()=>{
     try{
       delta.current=offset()
       const value=localStorage.getItem(key)
-      if(value){const s:unknown=JSON.parse(value);if(!validSettings(s))throw Error('설정 형식을 확인할 수 없어요.');setSettings(s)}
+      if(value){let parsed:unknown;try{parsed=JSON.parse(value)}catch{parsed={}}setSettings(readSettings(parsed))}
       else if(lab)setSettings({...defaults})
       else setInitial(true)
     }catch(e){setError(String(e));setInitial(true)}
@@ -76,11 +87,11 @@ export function NightApp(){
     return ()=>{disposed=true;abort.abort();clearTimeout(pending.current);if(engine)engine.onChange=()=>{};unlock()}
   },[configured])
   function saveSettings(s:Settings){
-    try{localStorage.setItem(key,JSON.stringify(s));setSettings(s);setInitial(false);setEdit(false);setError('')
+    try{localStorage.setItem(key,JSON.stringify(s));setSettings(s);setInitial(false);setError('');setSoundError('');setSettingsError('')
       if(controller){controller.settings=s;controller.tick()}
-    }catch{setError('설정을 저장할 수 없어요. 브라우저 저장 공간을 확인해 주세요.')}
+    }catch{setSettingsError('설정을 저장할 수 없어요. 브라우저 저장 공간을 확인해 주세요.')}
   }
-  if(initial)return <main className="night-day"><h1>나의 수면 시간</h1>{error && <p role="alert">{error}</p>}<SettingsForm submit={saveSettings}/></main>
+  if(initial)return <main className="night-day"><h1>나의 수면 시간</h1>{(settingsError||error) && <p role="alert">{settingsError||error}</p>}<SettingsForm submit={saveSettings}/></main>
   if(error || !controller)return <main className="night-day"><p role="status">{error || '밤의 기록을 여는 중…'}</p>
     {error && <button onClick={()=>location.reload()}>다시 열기</button>}</main>
   const c=controller,n=c.record
@@ -97,9 +108,7 @@ export function NightApp(){
     pending.current=window.setTimeout(()=>{if(n.phase==='check')jump(n.lastActivity+n.settings.idleMinutes*60000+grace+1)},2500)
   }
   const records=[...c.records.values()].sort((a,b)=>b.start-a.start)
-  return <>
-    {n?<NightScene key={n.id} controller={c}/>:<main className="night-day"><h1>지난밤의 기록</h1>
-      {lab && <button data-clock="" onClick={()=>jump(c.nextReviewNight())}>다음 밤으로 이동</button>}
+  const archive=<>
       {!records.length && <p>보관된 밤이 아직 없어요.</p>}
       {records.map(r=><article key={r.id}><h2>{r.id}</h2><p>{r.ending==='quiet'?'고요해진 밤':'아침이 찾아온 밤'}</p>
         {r.ending && <p>{endingText[r.ending]}</p>}
@@ -110,17 +119,25 @@ export function NightApp(){
             {star && <small>별 위치 ({Math.round(star.x)}, {Math.round(star.y)})</small>}</section>
         })}</details>
         {[...r.population.animals,...r.population.counted.map(v=>v.sheep)].filter(s=>s.friend).map(s=><span key={s.id}>{s.friend!.name} </span>)}
-      </article>)}<button onClick={()=>setEdit(!edit)}>수면 시간 설정</button>
-      {edit && <SettingsForm initial={c.settings} submit={saveSettings}/>}</main>}
+      </article>)}</>
+  return <div className="night-app" data-minimal={!!settings?.minimal}>
+    {n?<NightScene key={n.id} controller={c} archive={archive} save={saveSettings} play={key=>void audio.current?.play(key)}/>:<main className="night-day"><h1>지난밤의 기록</h1>
+      {lab && <button data-clock="" onClick={()=>jump(c.nextReviewNight())}>다음 밤으로 이동</button>}
+      {archive}<button onClick={()=>setEdit(true)}>환경 설정</button>
+      {edit && <Preferences settings={c.settings} save={saveSettings} close={()=>setEdit(false)}/>}</main>}
     {lab && <details className="night-tools" data-clock=""><summary>밤 검증</summary>
       <p>{new Date(c.now()).toLocaleString()} · {n?.phase??'day'}</p>
       {n && <><p>찾아온 양 {c.world?.total} · 함께 있는 양 {c.world?.animals.size} · 센 양 {c.world?.counted}</p>
         <button disabled={n.phase!=='active'} onClick={()=>jump(c.now()+n.settings.interval*60000)}>한 간격 진행</button>
         <button disabled={n.phase!=='active'||!n.settings.idle} onClick={reviewQuiet}>무응답 → 고요한 밤</button>
         <button onClick={()=>jump(n.end)}>아침 경계로 이동</button></>}
-      {n && <details><summary>다음 밤 설정</summary><SettingsForm initial={c.settings} submit={saveSettings}/></details>}
+      {n?.phase==='active' && <details><summary>소리 미리 듣기</summary>
+        <button aria-pressed={c.settings.bgm} onClick={()=>saveSettings({...c.settings,bgm:!c.settings.bgm})}>배경음 {c.settings.bgm?'끄기':'켜기'}</button>
+        {(Object.keys(soundLabels) as Sound[]).map(k=><button key={k} disabled={!c.settings.sfx||!c.settings.sfxVolume} onClick={()=>void audio.current?.play(k)}>{soundLabels[k]}</button>)}</details>}
       <p>보관된 밤 {records.length}개</p>
     </details>}
     {c.error && <div role="alert" className="night-error">{c.error}<button onClick={()=>c.retry()}>저장 재시도</button></div>}
-  </>
+    {soundError && <p role="status" className="night-error">{soundError}</p>}
+    {settingsError && <p role="alert" className="night-error">{settingsError}</p>}
+  </div>
 }

@@ -89,9 +89,9 @@ export function createFlock(actors: Container, camera: FieldCamera, makeRig: Fac
   return {
     update, reset, focus,
     release,
-    react(id:string){
+    react(id:string,minimal?:boolean){
       const animal=world.animals.get(id)
-      if(animal)visuals.get(id)?.rig.react(animal.personality,animal.behavior)
+      if(animal)visuals.get(id)?.rig.react(animal.personality,animal.behavior,minimal)
     },
     pick(x:number,y:number) {
       actors.sortChildren()

@@ -25,4 +25,12 @@ h1 { font-size: 1.25rem; }
 
 .probe canvas { display: block; width: 100%; height: 100%; }
 
-:focus-visible { outline: 3px solid var(--ink-purple); outline-offset: 3px; }
+:focus { outline:none }
+:focus-visible { box-shadow:inset 0 0 0 2px #fff1da,inset 0 0 0 4px #64518b; }
+canvas:focus-visible {border:2px solid #f7dba6;box-sizing:border-box}
+:root[data-input="pointer"] :focus-visible {box-shadow:none}
+:root[data-input="pointer"] :is(input,textarea,select):focus {border-color:#89779c}
+:root[data-input="pointer"] canvas:focus {border:0}
+@media (forced-colors:active) {
+  :focus-visible {border:2px solid Highlight !important;box-shadow:none}
+}

@@ -7,7 +7,7 @@ export function Dialog({title,close,children}:{title:string;close?:()=>void;chil
     dialog.showModal()
     const focusFirst=()=>dialog.querySelector<HTMLElement>('input,textarea,button')?.focus({preventScroll:true})
     focusFirst()
-    const frame=requestAnimationFrame(focusFirst)
+    const frame=requestAnimationFrame(()=>{if(!dialog.contains(document.activeElement))focusFirst()})
     return ()=>{
       cancelAnimationFrame(frame);dialog.close()
       const target=previous instanceof HTMLElement && previous.isConnected && previous!==document.body
