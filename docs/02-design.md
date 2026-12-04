@@ -65,4 +65,4 @@ references/INDEX.md에 나열한 원본 승인 시안 사용. 합성 인포그�
 | 랜턴 | 4~8초 밝기 변화 |
 | 풀/꽃 | 약 ±3~5도, 일부만 |
 
-배경은 하늘·달/구름·메모 별/먼 언덕/들판·연못·랜턴/양·파티클/전경 풀·꽃 레이어. 패럴랙스는 먼 요소가 더 느리게, 상단/하단 UI 고정. 별똥별과 메모 별 시각 구분. 모션 최소화에서는 배경 모션·패럴랙스 정지, 파티클 단순 페이드, 양 이동 간소화. OS prefers-reduced-motion 함께 존중. 터치 파란색 기본 하이라이트 제거(-webkit-tap-highlight-color:transparent); 키보드 focus-visible 유지. 과도한 흔들림·점멸·자극적인 소리 금지.
+배경은 하늘·달/구름·메모 별/먼 언덕/들판·연못·랜턴/양·파티클/전경 풀·꽃 레이어. 패럴랙스는 먼 요소가 더 느리게, 상단/하단 UI 고정. 별똥별과 메모 별 시각 구분. 모션 최소화에서는 배경 모션·패럴랙스 정지, 파티클 단순 페이드, 양 이동 간소화. OS prefers-reduced-motion 함께 존중. 터치 파란색 기본 하이라이트 제거(-webkit-tap-highlight-color:transparent). 사용자 요청에 따라 브라우저 기본 outline 및 기존 커스텀 outline을 공통 CSS에서 제거한다. input/textarea/select/button/link/canvas/dialog 및 모든 조작 요소에서 별도 outline이 튀어나오지 않게 한다. 단, 키보드 focus-visible 상태 자체를 없애지 않고 디자인에 맞춘 테두리 색상·inset shadow·배경 변화 등의 명확한 대체 표시를 제공한다. forced-colors에서는 시스템 색상 border 등 실제로 인식 가능한 대체 표시 유지. 과도한 흔들림·점멸·자극적인 소리 금지.
