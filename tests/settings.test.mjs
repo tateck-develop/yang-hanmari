@@ -1,3 +1,4 @@
+import {loadSettings} from '../src/storage/settings.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {defaults,readSettings,reducedMotion} from '../src/core/night/session.ts'
@@ -27,4 +28,19 @@ test('audio masters are mono PCM with headroom, a continuous BGM loop, and quiet
     if(key==='moon-meadow')assert.equal((wav.length-44)/48000,32)
     else assert.equal(wav.readInt16LE(44),0)
   }
+})
+
+test('first visit saves defaults once and preserves existing preferences on reload',()=>{
+  const data=new Map()
+  let writes=0
+  const storage={getItem:key=>data.get(key)??null,setItem(key,value){writes++;data.set(key,value)}}
+  assert.deepEqual(loadSettings(storage,true),defaults)
+  assert.equal(writes,0)
+  assert.deepEqual(loadSettings(storage),defaults)
+  assert.deepEqual(JSON.parse(data.get('sheep.settings.v1')),defaults)
+  assert.deepEqual(loadSettings(storage),defaults)
+  const changed={start:'23:15',bgm:false,sfxVolume:0,interval:20}
+  data.set('sheep.settings.v1',JSON.stringify(changed))
+  assert.deepEqual(loadSettings(storage),{...defaults,...changed})
+  assert.equal(writes,1)
 })

@@ -1,17 +1,17 @@
 import {useEffect,useReducer,useRef,useState} from 'react'
 import {NightController} from '../../core/night/controller'
-import {defaults,endingText,grace,readSettings,type Settings} from '../../core/night/session'
+import {defaults,endingText,grace,type Settings} from '../../core/night/session'
 import {nightAudio,soundLabels,type Sound} from '../../core/night/audio'
 import {Preferences} from './Preferences'
 import {openNightStore} from '../../storage/nightStore'
 import {NightScene} from './NightScene'
 import {MemoTime} from './MemoDialog'
-import {SettingsForm} from './SettingsForm'
+import {loadSettings,settingsKey} from '../../storage/settings'
 import './night.css'
 
 const lab=new URLSearchParams(location.search).has('night')
 const namespace=lab?'SheepDiaryEFValidation':'SheepDiaryDB'
-const key=lab?'sheep.validation.settings.v1':'sheep.settings.v1'
+const key=settingsKey(lab)
 function offset(){
   if(!lab)return 0
   const stored=sessionStorage.getItem('sheep.validation.clock')
@@ -25,7 +25,7 @@ function offset(){
 export function NightApp(){
   const [controller,setController]=useState<NightController>()
   const [settings,setSettings]=useState<Settings>()
-  const [initial,setInitial]=useState(false),[error,setError]=useState('')
+  const [error,setError]=useState('')
   const [edit,setEdit]=useState(false)
   const [,refresh]=useReducer((n:number)=>n+1,0)
   const delta=useRef(0), pending=useRef(0)
@@ -41,11 +41,11 @@ export function NightApp(){
   useEffect(()=>{
     try{
       delta.current=offset()
-      const value=localStorage.getItem(key)
-      if(value){let parsed:unknown;try{parsed=JSON.parse(value)}catch{parsed={}}setSettings(readSettings(parsed))}
-      else if(lab)setSettings({...defaults})
-      else setInitial(true)
-    }catch(e){setError(String(e));setInitial(true)}
+      setSettings(loadSettings(localStorage,lab))
+    }catch{
+      setSettingsError('설정을 불러오거나 저장할 수 없어요. 브라우저 저장 공간을 확인해 주세요.')
+      setSettings({...defaults})
+    }
   },[])
   const configured=!!settings
   useEffect(()=>{
@@ -87,11 +87,10 @@ export function NightApp(){
     return ()=>{disposed=true;abort.abort();clearTimeout(pending.current);if(engine)engine.onChange=()=>{};unlock()}
   },[configured])
   function saveSettings(s:Settings){
-    try{localStorage.setItem(key,JSON.stringify(s));setSettings(s);setInitial(false);setError('');setSoundError('');setSettingsError('')
+    try{localStorage.setItem(key,JSON.stringify(s));setSettings(s);setError('');setSoundError('');setSettingsError('')
       if(controller){controller.settings=s;controller.tick()}
     }catch{setSettingsError('설정을 저장할 수 없어요. 브라우저 저장 공간을 확인해 주세요.')}
   }
-  if(initial)return <main className="night-day"><h1>나의 수면 시간</h1>{(settingsError||error) && <p role="alert">{settingsError||error}</p>}<SettingsForm submit={saveSettings}/></main>
   if(error || !controller)return <main className="night-day"><p role="status">{error || '밤의 기록을 여는 중…'}</p>
     {error && <button onClick={()=>location.reload()}>다시 열기</button>}</main>
   const c=controller,n=c.record
