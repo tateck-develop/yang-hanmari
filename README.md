@@ -59,3 +59,15 @@ npm run dev
 ## Work / Codex 시작 프롬프트
 
 이 패키지는 AI ONLY 스터디 프로젝트 「양 한마리」의 최신 인수인계 자료다. AGENTS.md와 docs 전체, references/INDEX.md, 승인 시안 이미지, prototypes의 HTML을 먼저 검토해. 이미지에 들어간 기능과 문서 내용이 충돌할 경우 최신 문서를 우선해. 사용자는 디자인과 코드를 직접 작성하지 않으며, 모든 리소스 제작과 구현 및 수정은 AI가 수행한다. 기존 아트워크의 귀여움과 포근함을 유지하고 기본 양의 얼굴을 자연스럽게 낮추며 실제 걷기·호흡·자세 전환 모션을 개선해. 우선 React/TypeScript/Vite/PixiJS 기반의 프로젝트 구조를 준비하고, 그래픽 리소스 검증용 실제 작동 화면을 제작하여 모바일과 PC에서 테스트해. 명세 범위를 임의로 확장하지 말고, 다음 단계는 검증 결과를 기준으로 진행해. 최종 목표는 서버 없이 구동되는 정적 웹사이트 완성이다.
+
+
+## 스터디용 GitHub Pages
+
+저장소 공개 후 Settings → Pages → Build and deployment → Source에서 GitHub Actions를 선택한다.
+첫 배포는 Actions → GitHub Pages → Run workflow에서 main으로 실행한다.
+이후 main에 푸시할 때마다 의존성 설치, 테스트, 타입 검사와 빌드를 거쳐 dist만 배포한다.
+비공개 상태에서는 배포 작업을 건너뛴다.
+
+예상 주소는 https://tateck-develop.github.io/yang-hanmari/ 이다.
+Vite의 상대 경로 설정(`base: './'`)을 유지한다. 마지막 슬래시 뒤에
+`?night`, `?field`, `?motion`, `?sheep`, `?probe`를 각각 붙이면 기존 검수 화면에 진입한다.
